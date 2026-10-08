@@ -1,15 +1,19 @@
-name = "chiikabu-relay"
+name = "chiikabu-api"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 
 [vars]
-# sites allowed to send notes through the relay
+# sites allowed to send notes and use the admin panel
 ALLOWED_ORIGINS = "https://chiikabu.moe,https://www.chiikabu.moe,http://localhost:5173,http://localhost:4173"
-# stop forwarding after this many notes in a day (spam brake)
+# where the admin login link in telegram points
+SITE_URL = "https://chiikabu.moe"
+GITHUB_USER = "chiikabu"
+FEATURED_REPO = "the-browsing-of-isaac"
+# stop forwarding notes after this many in a day (spam brake)
 MAX_PER_DAY = "100"
 
-# make one with: npx wrangler kv namespace create RELAY
+# make one with: npx wrangler kv namespace create KV
 # then paste the id it prints here
 [[kv_namespaces]]
-binding = "RELAY"
+binding = "KV"
 id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"

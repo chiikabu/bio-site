@@ -1,10 +1,9 @@
 import { animate, createTimeline } from 'animejs';
-import { ago } from '../lib/time.js';
 import { createPad } from './doodlepad.js';
 
 export function initTelegram({ config, motion }) {
   const tg = config.telegram;
-  const relay = config.relay;
+  const api = config.api;
 
   const $form = document.getElementById('note-form');
   const $text = document.getElementById('note-text');
@@ -18,7 +17,7 @@ export function initTelegram({ config, motion }) {
   const $tabDraw = document.getElementById('tab-draw');
   const $paneWrite = document.getElementById('pane-write');
   const $paneDraw = document.getElementById('pane-draw');
-  const hint = relay
+  const hint = api
     ? "it goes straight to my telegram. leave a name if you'd like a reply."
     : 'this opens telegram with your message filled in.';
   let mode = 'write';
@@ -26,11 +25,10 @@ export function initTelegram({ config, motion }) {
 
   $msg.textContent = hint;
 
-  if (relay) {
+  if (api) {
     $tabs.hidden = false;
     $from.hidden = false;
     $label.textContent = 'send';
-    loadStatus(relay);
 
     pad = createPad(document.getElementById('pad'));
     document.querySelectorAll('.ink').forEach((b) => {
@@ -83,7 +81,7 @@ export function initTelegram({ config, motion }) {
     if ($form.elements.website.value) return; // bots fill in hidden fields, people don't
     const message = $text.value.trim();
 
-    if (!relay) {
+    if (!api) {
       window.open(`https://t.me/${tg}${message ? `?text=${encodeURIComponent(message)}` : ''}`, '_blank', 'noopener');
       fly();
       return;
@@ -100,7 +98,7 @@ export function initTelegram({ config, motion }) {
     $send.disabled = true;
     say('sending…');
     try {
-      const res = await fetch(`${relay}/note`, {
+      const res = await fetch(`${api}/note`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -118,18 +116,4 @@ export function initTelegram({ config, motion }) {
       $send.disabled = false;
     }
   });
-}
-
-async function loadStatus(relay) {
-  try {
-    const res = await fetch(`${relay}/status`);
-    if (!res.ok) return;
-    const s = await res.json();
-    if (!s?.text) return;
-    document.getElementById('tg-status-text').textContent = s.text;
-    document.getElementById('tg-status-when').textContent = s.at ? ago(s.at) : '';
-    document.getElementById('tg-status').hidden = false;
-  } catch {
-    /* no status, no problem */
-  }
 }

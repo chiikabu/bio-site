@@ -1,17 +1,6 @@
-import { animate, utils, onScroll } from 'animejs';
+import { animate, utils, stagger } from 'animejs';
 import { ago, agoShort } from '../lib/time.js';
-import {
-  API,
-  normUser,
-  normRepos,
-  normCommits,
-  normEvents,
-  normCalendarJogruber,
-} from '../lib/gh.js';
-
-const CACHE_KEY = 'chiikabu:gh:v1';
-const FRESH = 10 * 60 * 1000; // don't even ask github again for this long
-const STALE = 30 * 60 * 1000; // snapshot older than this -> try the live api too
+import { esc } from '../lib/markup.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => {
@@ -19,102 +8,47 @@ const svgEl = (tag, attrs = {}) => {
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
   return el;
 };
-const SEP = '<span class="sep">·</span>';
+const SEP = ' <span class="sep">·</span> ';
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-const esc = (s) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const bits = (list) => list.filter(Boolean).map((b) => `<span class="bit">${b}</span>`).join(SEP);
+const timeAgo = (iso, short = false) =>
+  `<time datetime="${esc(iso)}" data-ago${short ? '-short' : ''}="${esc(iso)}" title="${esc(ago(iso))}">${esc(short ? agoShort(iso) : ago(iso))}</time>`;
 
-function readCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeCache(data) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-  } catch {
-    /* private mode or full, whatever */
-  }
-}
-
-async function getJSON(url, opts) {
-  const res = await fetch(url, opts);
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
-}
-
-async function fetchLive(owner, featured, prev) {
-  const gh = (path) => getJSON(`${API}${path}`, { headers: { Accept: 'application/vnd.github+json' } });
-  const needCal = !prev?.calendar || Date.now() - (prev.calendarAt || 0) > 6 * 3600 * 1000;
-  const [user, repos, events, commits, langs, cal] = await Promise.allSettled([
-    gh(`/users/${owner}`),
-    gh(`/users/${owner}/repos?sort=pushed&per_page=100`),
-    gh(`/users/${owner}/events/public?per_page=40`),
-    gh(`/repos/${owner}/${featured}/commits?per_page=4`),
-    gh(`/repos/${owner}/${featured}/languages`),
-    needCal ? getJSON(`https://github-contributions-api.jogruber.de/v4/${owner}?y=last`) : Promise.resolve(null),
-  ]);
-  const ok = (r) => r.status === 'fulfilled';
-  // rate limited (60/h per ip without a token). keep whatever we already had
-  if (!ok(user) && !ok(repos)) return null;
-  const calendar = ok(cal) && cal.value ? normCalendarJogruber(cal.value) : null;
-  return {
-    fetchedAt: Date.now(),
-    user: ok(user) ? normUser(user.value) : prev?.user,
-    repos: ok(repos) ? normRepos(repos.value) : prev?.repos || [],
-    events: ok(events) ? normEvents(events.value, owner) : prev?.events || [],
-    featured: {
-      commits: ok(commits) ? normCommits(commits.value) : prev?.featured?.commits || [],
-      languages: ok(langs) ? langs.value : prev?.featured?.languages || {},
-    },
-    calendar: calendar || prev?.calendar || null,
-    calendarAt: calendar ? Date.now() : prev?.calendarAt || 0,
-  };
-}
-
-export function initGitHub({ config, motion }) {
+// everything github-shaped on the page. the data comes from live.js; this only draws it.
+export function createGitHubView({ config, motion, sections }) {
   const owner = config.github;
-  const featured = config.featuredRepo;
   const $tracker = document.getElementById('tracker');
   const $total = document.getElementById('tracker-total');
-  const $log = document.getElementById('gh-log');
-  const $repos = document.getElementById('gh-repos');
-  const $meta = document.getElementById('proj-meta');
-  const $commits = document.getElementById('proj-commits');
+  const $tip = document.getElementById('tip');
+  const $feed = document.getElementById('gh-feed');
+  const $prs = document.getElementById('prs');
+  const $elsewhere = document.querySelector('.elsewhere');
 
+  let data = null;
   let dotsShown = false;
-  let dotsObserver = null;
-  let current = { dots: [] };
-  let lastCal = null;
+  let currentDots = [];
+  let drawnWidth = 0;
+  let firstFeed = true;
+  const seenFeed = new Set();
 
-  function renderTracker(cal) {
+  // ---- contribution dots ----
+  function renderTracker() {
+    const cal = data?.calendar;
     $tracker.parentElement.hidden = !cal?.days?.length;
     if (!cal?.days?.length) return;
-    lastCal = cal;
     const W = $tracker.clientWidth || 560;
+    drawnWidth = W;
     const days = [...cal.days].sort((a, b) => (a.date < b.date ? -1 : 1));
-    // github weeks start on sunday, pad the front so the columns line up
     const firstDow = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
     const cells = Array(firstDow).fill(null).concat(days);
     let weeks = [];
     for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-    // the whole year once the dots have room, the last few months on a phone
-    const maxWeeks = Math.min(53, Math.floor(W / (W < 480 ? 14 : 10.4)));
-    weeks = weeks.slice(-maxWeeks);
+    weeks = weeks.slice(-Math.min(53, Math.floor(W / (W < 480 ? 14 : 10.4))));
 
     const top = 16;
     const cell = W / weeks.length;
-    const svg = svgEl('svg', {
-      viewBox: `0 0 ${W} ${top + 7 * cell}`,
-      role: 'img',
-      'aria-label': `${cal.total} contributions in the last year`,
-    });
-
-    const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${top + 7 * cell}`, role: 'img', 'aria-label': `${cal.total} contributions in the last year` });
     let lastMonth = -1;
     let lastLabelX = -99;
     const dots = [];
@@ -123,7 +57,6 @@ export function initGitHub({ config, motion }) {
       if (first) {
         const mo = Number(first.date.slice(5, 7)) - 1;
         const x = wi * cell + cell * 0.14;
-        // skip a label that would run off the right edge
         if (mo !== lastMonth && x - lastLabelX > cell * 3.2 && x < W - 22) {
           const t = svgEl('text', { class: 'm', x, y: 10 });
           t.textContent = MONTHS[mo];
@@ -141,146 +74,162 @@ export function initGitHub({ config, motion }) {
           r: cell * 0.36,
           'data-l': day.level,
           'data-w': wi,
+          'data-c': day.count,
+          'data-d': day.date,
         });
-        const title = svgEl('title');
-        title.textContent = `${day.count} on ${day.date}`;
-        dot.append(title);
         svg.append(dot);
         dots.push(dot);
       });
     });
     $tracker.replaceChildren(svg);
-
     const months = Math.round((weeks.length * 7) / 30.4);
-    $total.textContent =
-      `${cal.total.toLocaleString('en-US')} contributions in the last year` +
-      (weeks.length < 50 ? `, last ${months} months shown` : '');
+    $total.textContent = `${cal.total.toLocaleString('en-US')} contributions in the last year${weeks.length < 50 ? `, last ${months} months shown` : ''}`;
 
-    current = { dots };
+    currentDots = dots;
     if (motion && !dotsShown) {
       utils.set(dots, { opacity: 0 });
-      // one observer for the page's lifetime, it fades in whichever dots exist when it fires
-      dotsObserver ??= onScroll({
-        target: $tracker,
-        enter: 'bottom-=40 top',
-        repeat: false,
-        onEnter: () => {
-          if (dotsShown) return;
-          dotsShown = true;
-          animate(current.dots, {
-            opacity: [0, 1],
-            duration: 450,
-            ease: 'outQuad',
-            delay: (el) => Number(el.dataset.w) * 14,
-          });
-        },
-      });
+      revealDots();
     }
   }
 
-  function renderLog(events) {
-    if (!events?.length) {
-      $log.innerHTML = `<li class="empty">nothing public lately.</li>`;
+  // fade the dots in the first time they come into view. if the page jumped past them (a link
+  // to #telegram, say), they just appear, so they're never stuck invisible
+  function revealDots() {
+    if (dotsShown || !currentDots.length) return;
+    const r = $tracker.getBoundingClientRect();
+    if (r.top > window.innerHeight - 40) return;
+    dotsShown = true;
+    window.removeEventListener('scroll', onScrollCheck);
+    if (r.bottom < 0) utils.set(currentDots, { opacity: 1 });
+    else animate(currentDots, { opacity: [0, 1], duration: 450, ease: 'outQuad', delay: (el) => Number(el.dataset.w) * 14 });
+  }
+  const onScrollCheck = () => requestAnimationFrame(revealDots);
+  if (motion) window.addEventListener('scroll', onScrollCheck, { passive: true });
+
+  // small tooltip instead of the browser's slow <title> one
+  $tracker.addEventListener('pointerover', (e) => {
+    const dot = e.target.closest?.('.dot');
+    if (!dot) return;
+    const n = Number(dot.dataset.c);
+    const d = new Date(dot.dataset.d + 'T12:00:00Z');
+    $tip.textContent = `${n || 'no'} contribution${n === 1 ? '' : 's'} · ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+    $tip.hidden = false;
+    const box = $tracker.parentElement.getBoundingClientRect();
+    const r = dot.getBoundingClientRect();
+    const x = Math.min(Math.max(r.left - box.left + r.width / 2, 60), box.width - 60);
+    $tip.style.left = `${x}px`;
+    $tip.style.top = `${r.top - box.top - 30}px`;
+  });
+  $tracker.addEventListener('pointerleave', () => ($tip.hidden = true));
+
+  // ---- activity feed ----
+  function renderFeed() {
+    const events = data?.events || [];
+    if (!data) {
+      $feed.innerHTML = `<li class="empty">github isn't answering right now, probably rate limits. it's all <a href="https://github.com/${esc(owner)}">on github</a>.</li>`;
       return;
     }
-    $log.innerHTML = events
-      .slice(0, 5)
+    if (!events.length) {
+      $feed.innerHTML = '<li class="empty">nothing public lately.</li>';
+      return;
+    }
+    const key = (e) => `${e.type}|${e.repo}|${e.at}`;
+    $feed.innerHTML = events
+      .slice(0, 6)
       .map((e) => {
         const times = e.n > 1 ? ` <span class="times">(${e.n} times)</span>` : '';
         const msg = e.msg ? `<span class="msg">${esc(e.msg)}</span>` : '';
-        return `<li><time datetime="${esc(e.at)}" title="${esc(ago(e.at))}">${esc(agoShort(e.at))}</time><span>${esc(e.text)} <a href="${esc(e.url)}">${esc(e.name)}</a>${times}${msg}</span></li>`;
+        return `<li data-k="${esc(key(e))}">${timeAgo(e.at, true)}<span>${esc(e.text)} <a href="${esc(e.url)}">${esc(e.name)}</a>${times}${msg}</span></li>`;
       })
       .join('');
-  }
-
-  function renderRepos(repos) {
-    const all = (repos || []).filter((r) => r.name !== featured && !r.archived);
-    const byPush = (a, b) => (a.pushedAt < b.pushedAt ? 1 : -1);
-    const mine = all.filter((r) => !r.fork).sort(byPush).slice(0, 5);
-    const forks = all.filter((r) => r.fork).sort(byPush).slice(0, 8);
-    let html = mine
-      .map((r) => {
-        const bits = [r.language && esc(r.language.toLowerCase()), r.stars && `★ ${r.stars}`, esc(ago(r.pushedAt))].filter(Boolean);
-        const desc = r.name === 'bio-site' ? 'this page' : r.description;
-        return `<li><a class="name" href="${esc(r.url)}">${esc(r.name)}</a>${
-          desc ? `<span class="desc">${esc(desc)}</span>` : ''
-        }<span class="rmeta mono">${bits.join(SEP)}</span></li>`;
-      })
-      .join('');
-    if (forks.length) {
-      html += `<li class="forks">forks: ${forks.map((r) => `<a href="${esc(r.url)}" title="${esc(r.description)}">${esc(r.name)}</a>`).join(', ')}</li>`;
+    const fresh = [...$feed.querySelectorAll('li[data-k]')].filter((li) => !seenFeed.has(li.dataset.k));
+    fresh.forEach((li) => seenFeed.add(li.dataset.k));
+    if (motion && !firstFeed && fresh.length) {
+      animate(fresh, { opacity: [0, 1], y: [-6, 0], duration: 450, delay: stagger(70), ease: 'outCubic' });
     }
-    $repos.innerHTML = html || `<li class="empty">nothing else public yet.</li>`;
+    firstFeed = false;
   }
 
-  function renderProject(data) {
-    const repo = (data.repos || []).find((r) => r.name === featured);
-    const bits = [];
-    if (repo) bits.push(`★ ${repo.stars}`, `pushed ${esc(ago(repo.pushedAt))}`);
-    const langs = Object.entries(data.featured?.languages || {}).sort((a, b) => b[1] - a[1]);
-    const total = langs.reduce((a, [, n]) => a + n, 0);
-    if (total) {
-      langs
-        .filter(([, n]) => n / total >= 0.05)
-        .slice(0, 3)
-        .forEach(([l, n]) => bits.push(`${esc(l.toLowerCase())} ${Math.round((n / total) * 100)}%`));
-    }
-    // spaces around the dots so the line can wrap between items, never inside one
-    if (bits.length) $meta.innerHTML = bits.map((b) => `<span class="bit">${b}</span>`).join(` ${SEP} `);
+  // ---- numbers inside the project blocks (they get re-rendered when content changes) ----
+  function fillProjects() {
+    const repos = new Map((data?.repos || []).map((r) => [r.name, r]));
 
-    const commits = (data.featured?.commits || []).slice(0, 3);
-    $commits.hidden = !commits.length;
-    $commits.innerHTML = commits
-      .map(
-        (c) =>
-          `<li><a href="${esc(c.url)}" title="${esc(c.sha.slice(0, 7))}: ${esc(c.message)}">${esc(c.message)}</a><time datetime="${esc(c.date)}">${esc(agoShort(c.date))}</time></li>`,
-      )
-      .join('');
-  }
-
-  function render(data) {
-    renderTracker(data.calendar);
-    renderLog(data.events);
-    renderRepos(data.repos);
-    renderProject(data);
-  }
-
-  function renderNothing() {
-    const link = `<a href="https://github.com/${owner}">on github</a>`;
-    $log.innerHTML = `<li class="empty">github isn't answering right now, probably rate limits. it's all ${link}.</li>`;
-    $repos.innerHTML = '';
-  }
-
-  (async () => {
-    let data = readCache();
-    if (data) render(data);
-    if (data && Date.now() - data.fetchedAt < FRESH) return;
-
-    // snapshot baked in at deploy time (same origin, no rate limit)
-    const snap = await getJSON(`${import.meta.env.BASE_URL}data/github.json`).catch(() => null);
-    if (snap?.fetchedAt && (!data || snap.fetchedAt > data.fetchedAt)) {
-      data = snap;
-      render(data);
-    }
-    if (!data || Date.now() - data.fetchedAt > STALE) {
-      const live = await fetchLive(owner, featured, data).catch(() => null);
-      if (live) {
-        data = live;
-        render(data);
-        writeCache(data);
+    document.querySelectorAll('[data-gh-meta]').forEach((el) => {
+      const repo = repos.get(el.dataset.ghMeta);
+      const list = [];
+      if (repo) list.push(`★ ${repo.stars}`, `pushed ${timeAgo(repo.pushedAt)}`);
+      if (data?.featured?.repo === el.dataset.ghMeta) {
+        const langs = Object.entries(data.featured.languages || {}).sort((a, b) => b[1] - a[1]);
+        const total = langs.reduce((a, [, n]) => a + n, 0);
+        langs
+          .filter(([, n]) => total && n / total >= 0.05)
+          .slice(0, 3)
+          .forEach(([l, n]) => list.push(`${esc(l.toLowerCase())} ${Math.round((n / total) * 100)}%`));
       }
+      el.innerHTML = bits(list);
+      el.hidden = !list.length;
+    });
+
+    document.querySelectorAll('[data-gh-commits]').forEach((el) => {
+      const commits = data?.featured?.repo === el.dataset.ghCommits ? data.featured.commits.slice(0, 3) : [];
+      el.hidden = !commits.length;
+      el.innerHTML = commits
+        .map((c) => `<li><a href="${esc(c.url)}" title="${esc(c.sha.slice(0, 7))}: ${esc(c.message)}">${esc(c.message)}</a>${timeAgo(c.date, true)}</li>`)
+        .join('');
+    });
+
+    document.querySelectorAll('[data-gh-repo]').forEach((el) => {
+      const r = repos.get(el.dataset.ghRepo);
+      el.innerHTML = r ? bits([r.language && esc(r.language.toLowerCase()), r.stars && `★ ${r.stars}`, timeAgo(r.pushedAt)]) : '';
+      el.hidden = !r;
+    });
+  }
+
+  // ---- merged prs in other people's repos ----
+  function renderPRs() {
+    const prs = data?.prs || [];
+    const on = sections().elsewhere !== false;
+    $elsewhere.hidden = !on || !prs.length;
+    if (!prs.length) return;
+    // one row per repo: latest pr title, and how many got merged there
+    const byRepo = new Map();
+    for (const p of prs) {
+      const g = byRepo.get(p.repo) || { repo: p.repo, list: [] };
+      g.list.push(p);
+      byRepo.set(p.repo, g);
     }
-    if (!data) renderNothing();
-  })();
+    $prs.innerHTML = [...byRepo.values()]
+      .slice(0, 6)
+      .map(({ repo, list }) => {
+        const [latest] = list;
+        const more = list.length > 1 ? `<span class="times"> +${list.length - 1} more</span>` : '';
+        return `<li><a class="mono" href="https://github.com/${esc(repo)}/pulls?q=${encodeURIComponent(`is:pr is:merged author:${owner}`)}">${esc(repo.toLowerCase())}</a><span class="desc"><a href="${esc(latest.url)}">${esc(latest.title)}</a>${more}</span>${timeAgo(latest.at, true)}</li>`;
+      })
+      .join('');
+  }
+
+  function update(next) {
+    data = next;
+    renderTracker();
+    renderFeed();
+    fillProjects();
+    renderPRs();
+  }
 
   // redraw the dots if the column changes width a lot (phone rotation etc)
-  let lastW = $tracker.clientWidth;
   let t;
   new ResizeObserver(() => {
-    const w = $tracker.clientWidth;
-    if (Math.abs(w - lastW) < 30 || !lastCal) return;
-    lastW = w;
+    if (!data?.calendar || Math.abs($tracker.clientWidth - drawnWidth) < 30) return;
     clearTimeout(t);
-    t = setTimeout(() => renderTracker(lastCal), 150);
+    t = setTimeout(renderTracker, 150);
   }).observe($tracker);
+
+  // content re-renders wipe the project placeholders, so fill them again
+  return {
+    update,
+    refill: () => {
+      fillProjects();
+      renderPRs();
+    },
+  };
 }

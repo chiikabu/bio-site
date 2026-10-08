@@ -35,8 +35,8 @@ jobs:
       - name: build
         run: npm run build
         env:
-          # set this under settings > secrets and variables > actions > variables once the relay worker is up
-          VITE_RELAY_URL: ${{ vars.RELAY_URL }}
+          # set API_URL under settings > secrets and variables > actions > variables once the worker is up
+          VITE_API_URL: ${{ vars.API_URL }}
       - run: node worker/test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

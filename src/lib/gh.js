@@ -1,4 +1,4 @@
-// shared between the browser and scripts/snapshot-github.mjs, so no DOM in here
+// shared by the browser, the worker and scripts/snapshot-github.mjs, so no DOM in here
 
 export const API = 'https://api.github.com';
 
@@ -129,4 +129,87 @@ export function normCalendarJogruber(json) {
   if (!json?.contributions) return null;
   const total = json.total?.lastYear ?? json.contributions.reduce((a, d) => a + d.count, 0);
   return { total, days: json.contributions.map((d) => ({ date: d.date, count: d.count, level: d.level })) };
+}
+
+// merged pull requests in other people's repos (the search api), newest first
+export function normPRs(json) {
+  if (!Array.isArray(json?.items)) return [];
+  return json.items
+    .filter((i) => i.pull_request)
+    .map((i) => ({
+      title: String(i.title || ''),
+      url: i.html_url,
+      number: i.number,
+      repo: String(i.repository_url || '').split('/repos/')[1] || '',
+      at: i.pull_request.merged_at || i.closed_at || i.updated_at,
+    }))
+    .filter((p) => p.repo);
+}
+
+const settle = (p) =>
+  p.then(
+    (value) => ({ ok: true, value }),
+    (error) => ({ ok: false, error }),
+  );
+
+async function fetchCalendar(owner, { token, fetch: f, headers }) {
+  if (token) {
+    const res = await f(`${API}/graphql`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: `query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
+          totalContributions weeks { contributionDays { date contributionCount contributionLevel } } } } } }`,
+        variables: { login: owner },
+      }),
+    });
+    const body = res.ok ? await res.json() : null;
+    const cal = normCalendarGraphQL(body?.data?.user?.contributionsCollection?.contributionCalendar);
+    if (cal) return cal;
+  }
+  const res = await f(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(owner)}?y=last`);
+  if (!res.ok) throw new Error(`contributions ${res.status}`);
+  return normCalendarJogruber(await res.json());
+}
+
+// everything the page shows from github, in one go. used by the worker (with a token, cached for
+// everyone), the ci snapshot, and the browser when there's no worker. returns null if github is down.
+// pieces that fail keep their value from `prev`.
+export async function collectGitHub({ owner, featured, token, fetch: f = globalThis.fetch, prev = null, userAgent }) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(userAgent ? { 'User-Agent': userAgent } : {}),
+  };
+  const get = async (path) => {
+    const res = await f(`${API}${path}`, { headers });
+    if (!res.ok) throw new Error(`${res.status} ${path}`);
+    return res.json();
+  };
+  const none = Promise.resolve({ ok: false });
+  const q = encodeURIComponent(`author:${owner} type:pr is:merged -user:${owner}`);
+  const [user, repos, events, commits, langs, prs, cal] = await Promise.all([
+    settle(get(`/users/${owner}`)),
+    settle(get(`/users/${owner}/repos?sort=pushed&per_page=100`)),
+    settle(get(`/users/${owner}/events/public?per_page=40`)),
+    featured ? settle(get(`/repos/${owner}/${featured}/commits?per_page=4`)) : none,
+    featured ? settle(get(`/repos/${owner}/${featured}/languages`)) : none,
+    settle(get(`/search/issues?q=${q}&sort=updated&order=desc&per_page=20`)),
+    settle(fetchCalendar(owner, { token, fetch: f, headers })),
+  ]);
+  if (!user.ok && !repos.ok) return null;
+  const now = Date.now();
+  return {
+    fetchedAt: now,
+    user: user.ok ? normUser(user.value) : prev?.user || null,
+    repos: repos.ok ? normRepos(repos.value) : prev?.repos || [],
+    events: events.ok ? normEvents(events.value, owner) : prev?.events || [],
+    featured: {
+      repo: featured,
+      commits: commits.ok ? normCommits(commits.value) : prev?.featured?.commits || [],
+      languages: langs.ok ? langs.value : prev?.featured?.languages || {},
+    },
+    prs: prs.ok ? normPRs(prs.value) : prev?.prs || [],
+    calendar: cal.ok && cal.value ? cal.value : prev?.calendar || null,
+  };
 }

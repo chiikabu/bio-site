@@ -6,13 +6,18 @@ import './style.css';
 
 import { animate, stagger } from 'animejs';
 import { config } from './config.js';
+import { ago } from './lib/time.js';
 import { initTheme } from './parts/theme.js';
 import { initClock } from './parts/clock.js';
-import { initGitHub } from './parts/github.js';
 import { initTelegram } from './parts/telegram.js';
+import { createSections } from './parts/sections.js';
+import { createGitHubView } from './parts/github.js';
+import { startLive } from './parts/live.js';
+import { startTicker } from './parts/ticker.js';
 
-document.documentElement.dataset.ready = '1';
-const motion = document.documentElement.classList.contains('motion');
+const root = document.documentElement;
+root.dataset.ready = '1';
+const motion = root.classList.contains('motion');
 
 const avatar = document.getElementById('avatar');
 avatar.addEventListener('error', () => (avatar.hidden = true), { once: true });
@@ -22,7 +27,28 @@ document.getElementById('year').textContent = new Date().getFullYear();
 initTheme({ motion });
 initClock({ timezone: config.timezone });
 initTelegram({ config, motion });
-initGitHub({ config, motion });
+
+let github;
+const sections = createSections({ config, motion, onRendered: () => github?.refill() });
+github = createGitHubView({ config, motion, sections: () => sections.sections() });
+
+// a quiet "live" marker in the footer when the page is hooked up to the worker
+const $live = document.getElementById('live');
+startLive({
+  config,
+  onState: (state) => {
+    sections.apply(state);
+    root.dataset.live = '1';
+  },
+  onGitHub: (data) => github.update(data),
+  onSync: (at) => {
+    $live.hidden = false;
+    $live.dataset.at = new Date(at).toISOString();
+    $live.title = `synced ${ago(at)}`;
+  },
+});
+$live.addEventListener('pointerenter', () => $live.dataset.at && ($live.title = `synced ${ago($live.dataset.at)}`));
+startTicker();
 
 if (motion) {
   animate('.reveal', {

@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>chiikabu</title>
-    <meta name="description" content="chiikabu. reverse engineering, low level stuff, and the binding of isaac recompiled to webassembly." />
+    <meta name="description" content="chiikabu. reverse engineer, mostly of games. currently recompiling the binding of isaac to webassembly." />
     <meta name="theme-color" content="#171415" />
     <link rel="icon" href="https://avatars.githubusercontent.com/u/172942559?s=64&amp;v=4" type="image/png" />
     <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/172942559?s=180&amp;v=4" />
     <link rel="canonical" href="https://chiikabu.moe/" />
     <meta property="og:title" content="chiikabu" />
-    <meta property="og:description" content="reverse engineering, low level stuff, and the binding of isaac recompiled to webassembly." />
+    <meta property="og:description" content="reverse engineer, mostly of games. currently recompiling the binding of isaac to webassembly." />
     <meta property="og:url" content="https://chiikabu.moe/" />
     <meta property="og:image" content="https://chiikabu.moe/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -54,71 +54,54 @@
         </button>
       </header>
 
-      <p class="bio reveal">
-        i do reverse engineering and low level stuff, mostly getting old software to run somewhere new. right
-        now that's <i>the binding of isaac</i>, in a browser tab.
-      </p>
+      <div class="bio reveal" id="bio"><!--@bio--></div>
 
-      <p class="links reveal">
-        <a href="https://github.com/chiikabu" rel="me">github</a><span class="sep" aria-hidden="true">·</span><a
-          href="https://x.com/chiikabu" rel="me">x</a><span class="sep" aria-hidden="true">·</span><a
-          href="https://t.me/shisa" rel="me">telegram</a>
-      </p>
+      <p class="links reveal" id="links"><!--@links--></p>
 
       <p class="time reveal" id="time">
         it's <time id="clock"><span class="h">--</span><span class="colon">:</span><span class="m">--</span> <span class="ap"></span></time>
         for me (pacific time).<span id="asleep"></span>
       </p>
-      <p class="status reveal" id="tg-status" hidden>
+      <p class="status reveal" id="status" hidden>
         <span class="status__dot" aria-hidden="true"></span>
-        <span id="tg-status-text"></span>
-        <span class="status__when" id="tg-status-when"></span>
+        <span class="status__text" id="status-text"></span>
+        <span class="status__when" id="status-when"></span>
       </p>
 
-      <section class="block reveal" aria-labelledby="h-now">
-        <h2 id="h-now">working on</h2>
-        <h3 class="project__title">
-          <a href="https://github.com/chiikabu/the-browsing-of-isaac">the browsing of isaac</a>
-        </h3>
-        <p>
-          <i>the binding of isaac: repentance</i>, statically recompiled from x86 to webassembly. there's no
-          emulator or interpreter involved. the game's own code is lifted out of the exe and rebuilt, so it runs in
-          the browser, bugs and all.
-        </p>
-        <p class="chain mono" aria-label="isaac.exe, to ghidra p-code, to c, to emscripten, to wasm">
-          <span>isaac.exe</span><span><i>→</i> ghidra p-code</span><span><i>→</i> c</span><span><i>→</i> emscripten</span><span><i>→</i> wasm</span>
-        </p>
-        <p class="meta mono" id="proj-meta">★ 5</p>
-        <ol class="commits mono" id="proj-commits" aria-label="latest commits"></ol>
-        <p class="actions">
-          <a class="btn" href="https://chiikabu.github.io/the-browsing-of-isaac/">play it in your browser</a>
-          <a href="https://github.com/chiikabu/the-browsing-of-isaac">source</a>
-        </p>
-        <p class="fine">
-          needs webassembly jspi and webgl2, so chrome for now. personal project, not affiliated with the game's
-          publishers.
-        </p>
+      <section class="block reveal" data-section="now" aria-labelledby="h-now">
+        <h2 id="h-now">now</h2>
+        <dl class="now" id="now"><!--@now--></dl>
       </section>
 
-      <section class="block reveal" aria-labelledby="h-gh">
-        <h2 id="h-gh">github</h2>
+      <section class="block reveal" data-section="projects" aria-labelledby="h-projects">
+        <h2 id="h-projects">projects</h2>
+        <article class="featured" id="featured"><!--@featured--></article>
+        <ul class="repos" id="projects"><!--@projects--></ul>
+        <div class="elsewhere" data-section="elsewhere" hidden>
+          <h3 class="sub">elsewhere</h3>
+          <p class="sub__note">merged pull requests in other people's repos</p>
+          <ul class="prs" id="prs"></ul>
+        </div>
+      </section>
+
+      <section class="block reveal" data-section="log" aria-labelledby="h-log">
+        <h2 id="h-log">log</h2>
+        <div id="log"><!--@log--></div>
+      </section>
+
+      <section class="block reveal" data-section="activity" aria-labelledby="h-activity">
+        <h2 id="h-activity">activity</h2>
         <div class="tracker">
           <div class="tracker__grid" id="tracker"></div>
           <p class="tracker__total mono" id="tracker-total"></p>
+          <p class="tip mono" id="tip" role="tooltip" hidden></p>
         </div>
-
-        <h3 class="sub">recently</h3>
-        <ol class="log" id="gh-log">
+        <ol class="feed" id="gh-feed">
           <li class="empty">checking github…</li>
         </ol>
-
-        <h3 class="sub">other repos</h3>
-        <ul class="repos" id="gh-repos">
-          <li class="empty">…</li>
-        </ul>
       </section>
 
-      <section class="block reveal" id="telegram" aria-labelledby="h-tg">
+      <section class="block reveal" id="telegram" data-section="hi" aria-labelledby="h-tg">
         <h2 id="h-tg">say hi</h2>
         <p>the quickest way to reach me is telegram, <a href="https://t.me/shisa">@shisa</a>. or leave something here:</p>
 
@@ -160,7 +143,10 @@
       </section>
 
       <footer class="foot reveal">
-        <p>© <span id="year">2026</span> chiikabu · <a href="https://github.com/chiikabu/bio-site">source</a></p>
+        <p>
+          © <span id="year">2026</span> chiikabu · <a href="https://github.com/chiikabu/bio-site">source</a>
+          <span class="live" id="live" hidden><span class="live__dot" aria-hidden="true"></span>live</span>
+        </p>
       </footer>
     </div>
 

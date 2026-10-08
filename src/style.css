@@ -242,6 +242,26 @@ h1 {
   max-width: 34em;
 }
 
+.bio p {
+  margin: 0 0 10px;
+}
+
+.bio p:last-child {
+  margin-bottom: 0;
+}
+
+.bio p + p {
+  color: var(--muted);
+}
+
+code {
+  font: 400 0.86em var(--f-mono);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -292,7 +312,7 @@ h1 {
   translate: 0 -1px;
 }
 
-#tg-status-text {
+.status__text {
   color: var(--text);
 }
 
@@ -318,6 +338,43 @@ h2 {
   margin: 36px 0 8px;
   font-size: 14.5px;
   font-weight: 700;
+}
+
+.sub__note {
+  margin: -6px 0 8px;
+  font-size: 13.5px;
+  color: var(--faint);
+}
+
+/* now: a little two-column list */
+.now {
+  margin: 0;
+}
+
+.now > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 14px;
+  padding: 3px 0;
+}
+
+.now dt {
+  font: 400 12.5px/2.1 var(--f-mono);
+  color: var(--faint);
+}
+
+.now dd {
+  margin: 0;
+}
+
+.featured .project__desc p {
+  margin: 0 0 10px;
+}
+
+.featured + .repos {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .empty {
@@ -485,13 +542,75 @@ h2 {
   color: var(--muted);
 }
 
+/* the log: dated posts */
 .log {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.log li {
+.log > li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  padding: 6px 0;
+}
+
+.log time {
+  font: 400 12.5px/2.1 var(--f-mono);
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.log p {
+  margin: 0 0 8px;
+}
+
+.log p:last-child {
+  margin: 0;
+}
+
+.older {
+  margin-top: 6px;
+}
+
+.older summary {
+  width: max-content;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.older summary::-webkit-details-marker {
+  display: none;
+}
+
+.older summary::before {
+  content: '+ ';
+  font-family: var(--f-mono);
+  color: var(--faint);
+}
+
+.older[open] summary::before {
+  content: '− ';
+}
+
+.older summary:hover {
+  color: var(--text);
+}
+
+.older .log {
+  margin-top: 6px;
+}
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.feed li {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 12px;
@@ -499,19 +618,19 @@ h2 {
   line-height: 1.6;
 }
 
-.log time {
+.feed time {
   font: 400 12.5px/1.95 var(--f-mono);
   color: var(--faint);
   white-space: nowrap;
 }
 
-.log .msg {
+.feed .msg {
   display: block;
   font-size: 14px;
   color: var(--muted);
 }
 
-.log .times {
+.feed .times {
   color: var(--muted);
 }
 
@@ -546,10 +665,78 @@ h2 {
   margin: 0 6px;
 }
 
-.forks {
-  margin-top: 6px;
-  font-size: 14.5px;
+.rmeta[hidden] {
+  display: none;
+}
+
+/* elsewhere: merged prs in other people's repos */
+.prs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.prs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.prs li > a.mono {
+  grid-column: 1;
   color: var(--muted);
+  text-decoration: none;
+}
+
+.prs li > a.mono:hover {
+  color: var(--accent);
+}
+
+.prs .desc {
+  grid-column: 1;
+  font-size: 14.5px;
+}
+
+.prs .desc a {
+  text-decoration: none;
+}
+
+.prs .desc a:hover {
+  text-decoration: underline;
+}
+
+.prs .times {
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.prs time {
+  grid-column: 2;
+  grid-row: 1;
+  font: 400 12.5px/1.9 var(--f-mono);
+  color: var(--faint);
+}
+
+/* hover label for the contribution dots */
+.tracker {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.tip {
+  position: absolute;
+  margin: 0;
+  padding: 3px 9px;
+  translate: -50% 0;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--raise);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* ---------- note ---------- */
@@ -704,6 +891,33 @@ input:focus {
   margin: 0;
 }
 
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  cursor: default;
+}
+
+.live__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 80%, var(--faint));
+}
+
+.motion .live__dot {
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* ---------- motion ---------- */
 
 .js.motion .reveal {
@@ -735,7 +949,12 @@ input:focus {
   .block {
     margin-top: 60px;
   }
-  .log li {
+  .feed li,
+  .log > li {
+    gap: 10px;
+  }
+  .now > div {
+    grid-template-columns: 86px minmax(0, 1fr);
     gap: 10px;
   }
   .note__row {
