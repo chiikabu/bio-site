@@ -41,7 +41,7 @@ export async function issueToken(env) {
   return { token: `${payload}.${sig}`, exp };
 }
 
-export async function verifyToken(env, req) {
+async function verifyToken(env, req) {
   const header = req.headers.get('Authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   const [payload, sig] = token.split('.');

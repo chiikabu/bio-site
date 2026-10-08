@@ -18,7 +18,7 @@ export function tg(env, method, body) {
   return fetch(`${base}/bot${env.BOT_TOKEN}/${method}`, init);
 }
 
-export const toOwner = (env, text) => tg(env, 'sendMessage', { chat_id: env.OWNER_CHAT_ID, text, link_preview_options: { is_disabled: true } });
+const toOwner = (env, text) => tg(env, 'sendMessage', { chat_id: env.OWNER_CHAT_ID, text, link_preview_options: { is_disabled: true } });
 
 const site = (env) => String(env.SITE_URL || 'https://chiikabu.moe').replace(/\/$/, '');
 
@@ -69,10 +69,8 @@ export async function handleUpdate(env, update) {
   const allowed = (env.TELEGRAM_USER || 'shisa').toLowerCase().replace(/^@/, '');
   const sender = (msg.from?.username || '').toLowerCase().replace(/^@/, '');
 
-  // Strict authorization: only @shisa can message the bot
-  if (sender && sender !== allowed) {
-    return;
-  }
+  // only TELEGRAM_USER (@shisa) gets anything out of the bot
+  if (sender && sender !== allowed) return;
 
   const chat = String(msg.chat.id);
   const reply = (text) => tg(env, 'sendMessage', { chat_id: chat, text, link_preview_options: { is_disabled: true } });
@@ -81,16 +79,18 @@ export async function handleUpdate(env, update) {
   const command = cmd.toLowerCase().replace(/@.*$/, '');
   const arg = text.slice(cmd.length).trim();
 
-  // If sender has no username and isn't owner, only allow /start or /id if permitted
+  // no username and not the owner: just /start or /id
   if (!sender && String(msg.from?.id) !== String(env.OWNER_CHAT_ID)) {
     if (command === '/start' || command === '/id') return reply(`hi! your chat id is ${chat}`);
     return;
   }
 
-  // Auto-bind owner chat id for @shisa if not set
-  if (sender === allowed && (!env.OWNER_CHAT_ID || String(env.OWNER_CHAT_ID) === '0')) {
+  // the first time TELEGRAM_USER talks to the bot, that chat becomes the owner chat for good
+  // (unless OWNER_CHAT_ID is set as a secret). index.js reads it back on every request
+  if (sender === allowed && !botReady(env)) {
+    await env.KV.put('owner_chat_id', chat);
     env.OWNER_CHAT_ID = chat;
-    if (env.KV?.put) await env.KV.put('owner_chat_id', chat);
+    if (command === '/start') return reply("hi! this chat is the owner chat now. /help lists what i can do.");
   }
 
   if (command === '/start' || command === '/id') return reply(`hi! your chat id is ${chat}`);

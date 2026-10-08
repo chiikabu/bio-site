@@ -16,8 +16,9 @@
 //   POST/DELETE /admin/status, POST /admin/log, DELETE /admin/log/:id
 //   GET  /admin/doodle/:id, DELETE /admin/inbox/:id
 //
-// secrets: SECRET (required), BOT_TOKEN, OWNER_CHAT_ID, ADMIN_PASSWORD, GITHUB_TOKEN
-// vars: ALLOWED_ORIGINS, SITE_URL, GITHUB_USER, FEATURED_REPO, MAX_PER_DAY
+// secrets: SECRET (required), BOT_TOKEN, ADMIN_PASSWORD, GITHUB_TOKEN, OWNER_CHAT_ID (optional,
+//          the bot binds TELEGRAM_USER's chat by itself)
+// vars: ALLOWED_ORIGINS, SITE_URL, TELEGRAM_USER, GITHUB_USER, FEATURED_REPO, MAX_PER_DAY
 // kv binding: KV
 
 import { DEFAULT_LOG } from '../../src/lib/content.js';
@@ -36,6 +37,11 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const cors = corsFor(req, env);
+    // owner chat: the OWNER_CHAT_ID secret, or the chat the bot bound on its own (see bot.js).
+    // a per-request copy, so nothing leaks between requests
+    if (!['/state', '/github'].includes(url.pathname) && !botReady(env)) {
+      env = { ...env, OWNER_CHAT_ID: (await env.KV.get('owner_chat_id')) || env.OWNER_CHAT_ID };
+    }
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
       const res = await route(req, env, ctx, url);

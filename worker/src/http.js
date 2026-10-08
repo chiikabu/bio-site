@@ -1,4 +1,4 @@
-export function allowedOrigins(env) {
+function allowedOrigins(env) {
   return String(env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((s) => s.trim())

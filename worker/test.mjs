@@ -101,7 +101,10 @@ assert.ok(sent.at(-1).body.photo instanceof Blob);
 assert.equal(sent.at(-1).body.reply_markup, undefined);
 // telegram refuses it as a photo -> it still arrives, as a file, with the reply button
 failPhoto = true;
+const logError = console.error;
+console.error = () => {};
 await ok(await call('/note', { method: 'POST', body: { doodle: png, from: '@doodler', message: 'for you' }, headers: fresh() }));
+console.error = logError;
 failPhoto = false;
 assert.deepEqual(sent.slice(-2).map((m) => m.method), ['sendPhoto', 'sendDocument']);
 assert.ok(sent.at(-1).body.document instanceof Blob);
@@ -225,5 +228,44 @@ assert.equal(gh.calendar.total, 2);
 const calls = githubCalls;
 await ok(await call('/github'));
 assert.equal(githubCalls, calls, 'second call should come from the stored copy');
+
+// ---- only @shisa, and the owner chat binds itself the first time ----
+const kv2 = new Map();
+const env2 = {
+  ...env,
+  OWNER_CHAT_ID: undefined,
+  KV: {
+    get: async (k, type) => (kv2.has(k) ? (type === 'json' ? JSON.parse(kv2.get(k)) : kv2.get(k)) : null),
+    put: async (k, v) => void kv2.set(k, String(v)),
+    delete: async (k) => void kv2.delete(k),
+  },
+};
+const tell = async (text, chat, username) => {
+  const before = sent.length;
+  const res = await worker.fetch(
+    new Request('https://api.example/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': env.SECRET },
+      body: JSON.stringify({ message: { text, chat: { id: chat }, from: { id: chat, username } } }),
+    }),
+    env2,
+    ctx,
+  );
+  assert.equal(res.status, 200);
+  return sent.length > before ? sent.at(-1).body.text : null;
+};
+assert.equal(await tell('/start', 500, 'someone_else'), null, 'other usernames are ignored');
+assert.equal(kv2.has('owner_chat_id'), false);
+assert.match(await tell('/start', 77, 'Shisa'), /owner chat now/);
+assert.equal(kv2.get('owner_chat_id'), '77');
+assert.equal(env2.OWNER_CHAT_ID, undefined, 'env is not mutated between requests');
+assert.match(await tell('/status bound', 77, 'shisa'), /the site says: bound/);
+// someone grabbing the username later, from another chat, gets nothing
+assert.equal(await tell('/status hijack', 78, 'shisa'), null);
+assert.equal(kv2.get('owner_chat_id'), '77');
+assert.equal(JSON.parse(kv2.get('status')).text, 'bound');
+// notes reach the bound chat too
+await worker.fetch(new Request('https://api.example/note', { method: 'POST', headers: { 'Content-Type': 'application/json', ...fresh() }, body: JSON.stringify({ message: 'to the bound chat' }) }), env2, ctx);
+assert.equal(sent.at(-1).body.chat_id, '77');
 
 console.log('worker: all checks passed');

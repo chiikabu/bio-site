@@ -1,8 +1,8 @@
 // shared by the browser, the worker and scripts/snapshot-github.mjs, so no DOM in here
 
-export const API = 'https://api.github.com';
+const API = 'https://api.github.com';
 
-export function normUser(u) {
+function normUser(u) {
   if (!u || !u.login) return null;
   return {
     login: u.login,
@@ -16,7 +16,7 @@ export function normUser(u) {
   };
 }
 
-export function normRepos(list) {
+function normRepos(list) {
   if (!Array.isArray(list)) return [];
   return list.map((r) => ({
     name: r.name,
@@ -32,7 +32,7 @@ export function normRepos(list) {
   }));
 }
 
-export function normCommits(list) {
+function normCommits(list) {
   if (!Array.isArray(list)) return [];
   return list.map((c) => ({
     sha: c.sha,
@@ -45,7 +45,7 @@ export function normCommits(list) {
 const short = (full, owner) => (full && owner && full.startsWith(owner + '/') ? full.slice(owner.length + 1) : full);
 
 // turn the public events feed into short diary lines. consecutive pushes to one repo get merged
-export function normEvents(list, owner) {
+function normEvents(list, owner) {
   if (!Array.isArray(list)) return [];
   const out = [];
   for (const e of list) {
@@ -108,7 +108,7 @@ export function normEvents(list, owner) {
 }
 
 // contribution calendar from graphql (snapshot) -> flat list of days
-export function normCalendarGraphQL(cal) {
+function normCalendarGraphQL(cal) {
   if (!cal?.weeks) return null;
   const levels = {
     NONE: 0,
@@ -125,14 +125,14 @@ export function normCalendarGraphQL(cal) {
 }
 
 // same thing from github-contributions-api.jogruber.de (used live in the browser as a fallback)
-export function normCalendarJogruber(json) {
+function normCalendarJogruber(json) {
   if (!json?.contributions) return null;
   const total = json.total?.lastYear ?? json.contributions.reduce((a, d) => a + d.count, 0);
   return { total, days: json.contributions.map((d) => ({ date: d.date, count: d.count, level: d.level })) };
 }
 
 // merged pull requests in other people's repos (the search api), newest first
-export function normPRs(json) {
+function normPRs(json) {
   if (!Array.isArray(json?.items)) return [];
   return json.items
     .filter((i) => i.pull_request)

@@ -141,7 +141,7 @@ function showSetup() {
       'not set up yet',
       null,
       h('p', {}, "the admin panel talks to the worker in worker/, and this build doesn't know where it is."),
-      h('p', { class: 'fine' }, 'deploy the worker, set the API_URL variable in the github repo, and redeploy. the README walks through it.'),
+      h('p', { class: 'fine' }, 'deploy the worker, set the API_URL variable in the github repo, and redeploy. the steps are at the top of worker/wrangler.toml.'),
     ),
   );
 }
