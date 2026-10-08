@@ -1,13 +1,13 @@
 # chiikabu.moe
 
-my little scrapbook page. graph paper, washi tape, a turnip named kabu.
+my page. dark by default, with a light mode toggle (it remembers your pick).
 
 - **github**: contribution dots, recent activity, repos, and live stats + commits for the-browsing-of-isaac
 - **telegram**: visitors can write a note or draw a doodle and it lands in my telegram (once the relay below is set up). i can also set a status line on the page by messaging my bot
-- **clock**: my time in pacific, with a little mood line and how far ahead/behind the visitor is
-- animated with [anime.js](https://animejs.com) v4, sketchy shapes from [rough.js](https://roughjs.com), doodle pad by [perfect-freehand](https://github.com/steveruizok/perfect-freehand)
+- **clock**: my time in pacific. hover it to see how far ahead/behind you are
+- [anime.js](https://animejs.com) v4 for the small stuff (the theme icon morph, the dots filling in, kabu), doodle pad by [perfect-freehand](https://github.com/steveruizok/perfect-freehand)
 
-secrets: poke kabu, click on empty paper, type `ura` or `yaha`, drag the stickers around (desktop).
+kabu the turnip lives in the footer. poke it.
 
 ## running it
 
@@ -21,9 +21,9 @@ npm run build      # -> dist/
 
 - **words** are all in `index.html`
 - **usernames, timezone, avatar, relay url** are in `src/config.js`
-- **looks** are in `src/style.css` (colors are at the top)
+- **looks** are in `src/style.css`. both themes' colors are at the top
 - **japanese text**: the page ships a tiny cut of the Yomogi font with only the characters it uses. if you add new japanese text, re-cut it (instructions at the top of `scripts/subset-jp-font.py`). without that the new characters still show up, just in a fallback font
-- **og.jpg** in `public/` is the link preview image. it's a screenshot of the header, retake it if the header changes a lot
+- **og.jpg** in `public/` is the link preview image (a screenshot of the header). retake it if the header changes
 
 ## deploying (github pages)
 
@@ -77,4 +77,4 @@ spam brakes: one note per minute per ip, 100 a day total (`MAX_PER_DAY` in `wran
 
 ## credits
 
-fonts: Hachi Maru Pop, Gaegu, Zen Maru Gothic, DotGothic16, Yomogi (all SIL Open Font License, via fontsource / google fonts; Yomogi's license is in `src/fonts/`). profile picture comes straight from github. kabu and the other doodles are hand-drawn svg paths.
+fonts: Zen Maru Gothic, IBM Plex Mono and a tiny cut of Yomogi for the japanese (all SIL Open Font License, via fontsource / google fonts; Yomogi's license is in `src/fonts/`). profile picture comes straight from github. kabu is a hand-drawn svg.

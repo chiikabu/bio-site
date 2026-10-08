@@ -2,34 +2,6 @@
 
 export const API = 'https://api.github.com';
 
-// a few colors so the language bar isn't all grey. pastel-ified versions of the usual ones
-export const LANG_COLORS = {
-  JavaScript: '#f6dd72',
-  TypeScript: '#8fb8e8',
-  C: '#b9b1d6',
-  'C++': '#ef9fbe',
-  Python: '#9cc3e6',
-  HTML: '#f4ad8e',
-  CSS: '#c5a8e8',
-  Shell: '#a8dba0',
-  Rust: '#e4b89a',
-  Go: '#8fd6e0',
-  Assembly: '#d9c4a0',
-  CMake: '#9ed1b4',
-  Lua: '#a7b4f0',
-  Java: '#e8c08f',
-  'C#': '#a5d6a0',
-  Makefile: '#c9d99a',
-};
-
-export function langColor(name) {
-  if (LANG_COLORS[name]) return LANG_COLORS[name];
-  // stable pastel from the name so unknown languages still get a color
-  let h = 0;
-  for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return `hsl(${h} 62% 80%)`;
-}
-
 export function normUser(u) {
   if (!u || !u.login) return null;
   return {

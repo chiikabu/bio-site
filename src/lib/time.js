@@ -47,3 +47,19 @@ export function zoneOffset(timeZone, date = new Date()) {
   const asZone = new Date(date.toLocaleString('en-US', { timeZone }));
   return Math.round((asZone - asUtc) / 60000);
 }
+
+// "3h", "2d", "5w": for narrow columns where "ago" is implied
+export function agoShort(date, now = Date.now()) {
+  const then = typeof date === 'number' ? date : Date.parse(date);
+  if (!Number.isFinite(then)) return '';
+  const m = Math.max(0, Math.round((now - then) / 60000));
+  if (m < 1) return 'now';
+  if (m < 60) return `${m}m`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h}h`;
+  const d = Math.round(h / 24);
+  if (d < 14) return `${d}d`;
+  if (d < 60) return `${Math.round(d / 7)}w`;
+  if (d < 365) return `${Math.round(d / 30.4)}mo`;
+  return `${Math.round(d / 365)}y`;
+}

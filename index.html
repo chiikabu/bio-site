@@ -1,362 +1,184 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>chiikabu</title>
-    <meta name="description" content="chiikabu's page. games recompiled to webassembly, github stuff, and a way to say hi on telegram." />
-    <meta name="theme-color" content="#f8dfe4" />
-    <meta name="color-scheme" content="light" />
+    <meta name="description" content="chiikabu. reverse engineering, low level stuff, and the binding of isaac recompiled to webassembly." />
+    <meta name="theme-color" content="#171415" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://chiikabu.moe/" />
     <meta property="og:title" content="chiikabu" />
-    <meta property="og:description" content="games recompiled to webassembly, github stuff, and a way to say hi." />
+    <meta property="og:description" content="reverse engineering, low level stuff, and the binding of isaac recompiled to webassembly." />
     <meta property="og:url" content="https://chiikabu.moe/" />
     <meta property="og:image" content="https://chiikabu.moe/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@chiikabu" />
     <script>
-      document.documentElement.classList.add('js');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
-      // if the script never runs, don't leave everything invisible
-      setTimeout(function () {
-        if (!document.documentElement.dataset.ready) document.documentElement.classList.remove('motion');
-      }, 3500);
+      (function () {
+        var d = document.documentElement;
+        var t = 'dark';
+        try {
+          t = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+        } catch (e) {}
+        d.dataset.theme = t;
+        d.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+        // if the script never runs, don't leave the page invisible
+        setTimeout(function () {
+          if (!d.dataset.ready) d.classList.remove('motion');
+        }, 3000);
+      })();
     </script>
   </head>
   <body>
-    <!-- shared svg bits: wobble filters for the "boiling line" look + a few doodles -->
     <svg class="defs" aria-hidden="true" focusable="false">
-      <defs>
-        <filter id="wob-0" x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" />
-          <feDisplacementMap in="SourceGraphic" scale="2.4" />
-        </filter>
-        <filter id="wob-1" x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="2.4" />
-        </filter>
-        <filter id="wob-2" x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="13" />
-          <feDisplacementMap in="SourceGraphic" scale="2.4" />
-        </filter>
-        <symbol id="d-sparkle" viewBox="0 0 24 24">
-          <path d="M12 2.5c.7 5.6 2 8 9.2 9.4-7.1 1.6-8.4 3.9-9.1 9.6-.9-5.8-2.2-8-9.4-9.5 7.3-1.3 8.5-3.8 9.3-9.5z" />
-        </symbol>
-        <symbol id="d-heart" viewBox="0 0 24 24">
-          <path d="M12 20.2C6.2 15.8 2.6 12.3 3.1 8.1 3.6 4.6 8.2 3.4 11.8 7.6c3.4-4.3 8.6-3.2 9.1.6.6 3.8-3.3 7.6-8.9 12z" />
-        </symbol>
-        <symbol id="d-plane" viewBox="0 0 32 32">
-          <path d="M3.5 14.2 28.4 4.1 21.2 27.6l-6-7.4-4.6 5.4.4-7.9z" />
-          <path d="m11 17.7 17.4-13.6M15.2 20.2l-4.6 5.4" />
-        </symbol>
-      </defs>
+      <symbol id="i-plane" viewBox="0 0 24 24">
+        <path d="M3 10.8 21 3.5l-5.2 17-4.4-5.4-3.3 3.9.3-5.7z" />
+        <path d="m8.4 13.3 12.6-9.8" />
+      </symbol>
     </svg>
 
-    <div class="desk">
-      <main class="page" id="page">
-        <div class="holes" aria-hidden="true"></div>
-
-        <!-- hello -->
-        <header class="hero">
-          <p class="hero__hi hand reveal">hello!! this is</p>
-          <h1 class="name reveal" aria-label="chiikabu"><span class="name__text">chiikabu</span></h1>
-          <svg class="name__swoosh" viewBox="0 0 420 40" aria-hidden="true">
-            <path class="draw" d="M6 26c58-11 121-17 196-15 66 2 129 7 209-4" />
-            <path class="draw" d="M42 34c64-7 141-9 251-5" />
+    <div class="wrap">
+      <header class="top reveal">
+        <img class="avatar" id="avatar" src="" alt="" width="104" height="104" decoding="async" />
+        <h1>chiikabu <span class="kana" lang="ja">ちいかぶ</span></h1>
+        <button class="theme" id="theme" type="button" aria-label="switch to light mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="theme__rays">
+              <path d="M12 1.6v2.2M12 20.2v2.2M1.6 12h2.2M20.2 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5" />
+            </g>
+            <path class="theme__shape" d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11z" />
           </svg>
-          <p class="hero__kana reveal" lang="ja">ちいかぶ</p>
-          <p class="hero__line reveal">
-            i take programs apart to see how they tick, then put them back together somewhere they
-            really shouldn't run. also a big chiikawa fan, which is why everything here is round and pink.
-          </p>
+        </button>
+      </header>
 
-          <ul class="links reveal" aria-label="find me">
-            <li>
-              <a class="tag tag--gh" href="https://github.com/chiikabu" rel="me">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6c-5.3 0-9.5 4.2-9.5 9.5 0 4.2 2.7 7.8 6.5 9 .5.1.7-.2.7-.5v-1.7c-2.7.6-3.2-1.2-3.2-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1.1-4.3-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.7 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.5 1 2.6 0 3.7-2.2 4.5-4.4 4.7.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5 3.8-1.3 6.5-4.8 6.5-9 0-5.3-4.3-9.5-9.5-9.5z"/></svg>
-                <span>github</span>
-              </a>
-            </li>
-            <li>
-              <a class="tag tag--x" href="https://x.com/chiikabu" rel="me">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3.2h3l-6.6 7.6 7.8 10.3h-6.1l-4.8-6.3-5.5 6.3h-3l7.1-8.1L2.2 3.2h6.2l4.3 5.7zm-1 16.1h1.7L7.3 4.9H5.5z"/></svg>
-                <span>@chiikabu</span>
-              </a>
-            </li>
-            <li>
-              <a class="tag tag--tg" href="https://t.me/shisa" rel="me">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 4.1 2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.4zM8.7 13.9l9.5-6c.5-.3.9-.1.5.2l-7.9 7.1-.3 3.4z"/></svg>
-                <span>@shisa</span>
-              </a>
-            </li>
-          </ul>
-        </header>
+      <p class="bio reveal">
+        i do reverse engineering and low level stuff, mostly getting old software to run somewhere new. right
+        now that's <i>the binding of isaac</i>, in a browser tab.
+      </p>
 
-        <!-- polaroid + mascot -->
-        <div class="me">
-          <figure class="polaroid reveal">
-            <span class="tape tape--pink tape--tl" aria-hidden="true"></span>
-            <span class="tape tape--mint tape--tr" aria-hidden="true"></span>
-            <div class="polaroid__photo">
-              <img id="avatar" src="" alt="chiikabu's profile picture" width="400" height="400" decoding="async" />
-            </div>
-            <figcaption class="hand">me, basically</figcaption>
-          </figure>
+      <p class="links reveal">
+        <a href="https://github.com/chiikabu" rel="me">github</a><span class="sep" aria-hidden="true">·</span><a
+          href="https://x.com/chiikabu" rel="me">x</a><span class="sep" aria-hidden="true">·</span><a
+          href="https://t.me/shisa" rel="me">telegram</a>
+      </p>
 
-          <button class="kabu reveal" id="kabu" type="button" aria-label="poke kabu the turnip">
-            <span class="bubble" id="kabu-says" lang="ja" aria-live="polite">ウラ!</span>
-            <svg class="kabu__art" viewBox="0 0 120 140" aria-hidden="true">
-              <defs>
-                <clipPath id="kabu-body"><path d="M60 40c23-1 41 15 40 36-1 20-18 33-36 41-2 1-6 1-8 0-18-7-36-20-36-40 0-21 17-36 40-37z" /></clipPath>
-              </defs>
-              <g class="kabu__wobble">
-                <g class="kabu__leaves">
-                  <path class="leaf" d="M56 42c-6-8-18-12-23-22-4-8 3-14 10-10 8 5 13 18 14 30" />
-                  <path class="leaf leaf--b" d="M59 40c-1-10 1-20 5-24 3 4 1 15-3 24" />
-                  <path class="leaf" d="M62 41c2-11 8-25 20-30 9-3 15 5 10 12-6 9-18 13-28 19" />
-                  <path class="vein" d="M44 14c5 8 9 16 12 25M88 16c-8 8-16 16-24 24" />
-                </g>
-                <path class="kabu__body" d="M60 40c23-1 41 15 40 36-1 20-18 33-36 41-2 1-6 1-8 0-18-7-36-20-36-40 0-21 17-36 40-37z" />
-                <path class="kabu__tint" clip-path="url(#kabu-body)" d="M20 67c6-16 22-26 40-26 17 0 33 8 39 23-11-5-24-7-38-7-15 0-28 3-41 10z" />
-                <path class="kabu__line" d="M60 40c23-1 41 15 40 36-1 20-18 33-36 41-2 1-6 1-8 0-18-7-36-20-36-40 0-21 17-36 40-37z" />
-                <path class="kabu__line" d="M60 117c0 7-2 12 1 17 1 2 4 2 5 0" />
-                <path class="kabu__line" d="M23 90c-5 2-5 8 0 8M97 90c5 2 5 8 0 8" />
-                <g class="kabu__face">
-                  <g class="kabu__eyes">
-                    <ellipse cx="47" cy="78" rx="2.8" ry="3.6" />
-                    <ellipse cx="73" cy="78" rx="2.8" ry="3.6" />
-                  </g>
-                  <ellipse class="blush" cx="38" cy="87" rx="7.5" ry="4.2" />
-                  <ellipse class="blush" cx="82" cy="87" rx="7.5" ry="4.2" />
-                  <path class="blush-lines" d="M34 89.5l2-4.5M37.6 90l2-4.5M41.2 89.5l2-4.5M78 89.5l2-4.5M81.6 90l2-4.5M85.2 89.5l2-4.5" />
-                  <path class="kabu__line kabu__mouth" d="M56.5 84c1 3 3 3 3.5.5.5 2.5 2.5 2.5 3.5-.5" />
-                </g>
-              </g>
-            </svg>
-          </button>
-          <p class="note-arrow hand reveal" aria-hidden="true">
-            <svg viewBox="0 0 80 50"><path class="draw" d="M76 40C58 46 30 42 10 16" /><path class="draw" d="M8 28 9 14l13 3" /></svg>
-            <span>this is kabu. <br />it's a turnip. poke it</span>
-          </p>
+      <p class="time reveal" id="time">
+        it's <time id="clock"><span class="h">--</span><span class="colon">:</span><span class="m">--</span> <span class="ap"></span></time>
+        for me (pacific time).<span id="asleep"></span>
+      </p>
+      <p class="status reveal" id="tg-status" hidden>
+        <span class="status__dot" aria-hidden="true"></span>
+        <span id="tg-status-text"></span>
+        <span class="status__when" id="tg-status-when"></span>
+      </p>
+
+      <section class="block reveal" aria-labelledby="h-now">
+        <h2 id="h-now">working on</h2>
+        <h3 class="project__title">
+          <a href="https://github.com/chiikabu/the-browsing-of-isaac">the browsing of isaac</a>
+        </h3>
+        <p>
+          <i>the binding of isaac: repentance</i>, statically recompiled from x86 to webassembly. there's no
+          emulator or interpreter involved. the game's own code is lifted out of the exe and rebuilt, so it runs in
+          the browser, bugs and all.
+        </p>
+        <p class="chain mono" aria-label="isaac.exe, to ghidra p-code, to c, to emscripten, to wasm">
+          <span>isaac.exe</span><span><i>→</i> ghidra p-code</span><span><i>→</i> c</span><span><i>→</i> emscripten</span><span><i>→</i> wasm</span>
+        </p>
+        <p class="meta mono" id="proj-meta">★ 5</p>
+        <ol class="commits mono" id="proj-commits" aria-label="latest commits"></ol>
+        <p class="actions">
+          <a class="btn" href="https://chiikabu.github.io/the-browsing-of-isaac/">play it in your browser</a>
+          <a href="https://github.com/chiikabu/the-browsing-of-isaac">source</a>
+        </p>
+        <p class="fine">
+          needs webassembly jspi and webgl2, so chrome for now. personal project, not affiliated with the game's
+          publishers.
+        </p>
+      </section>
+
+      <section class="block reveal" aria-labelledby="h-gh">
+        <h2 id="h-gh">github</h2>
+        <div class="tracker">
+          <div class="tracker__grid" id="tracker"></div>
+          <p class="tracker__total mono" id="tracker-total"></p>
         </div>
 
-        <!-- about -->
-        <section class="card about torn reveal" aria-labelledby="about-h">
-          <span class="tape tape--yellow tape--top" aria-hidden="true"></span>
-          <h2 id="about-h" class="hand-h">about me</h2>
-          <p>
-            hi! i'm chiikabu. i like low level stuff: disassemblers, weird old binaries, and the moment a
-            program you've been poking at for weeks finally does something on screen.
-          </p>
-          <p>
-            right now that's <mark class="hl">the binding of isaac</mark>, recompiled from x86 into
-            webassembly so it runs in a browser tab. it's going better than it has any right to.
-          </p>
-          <p>also: <mark class="hl hl--pink">chiikawa enjoyer</mark>. you can probably tell.</p>
-        </section>
+        <h3 class="sub">recently</h3>
+        <ol class="log" id="gh-log">
+          <li class="empty">checking github…</li>
+        </ol>
 
-        <div class="stack">
-          <!-- clock -->
-          <section class="card sticky clock reveal" aria-labelledby="clock-h">
-            <span class="tape tape--blue tape--top" aria-hidden="true"></span>
-            <h2 id="clock-h" class="hand-h">my time</h2>
-            <div class="clock__row">
-              <svg class="clock__face" viewBox="-4 -4 108 108" aria-hidden="true">
-                <g class="clock__rough"></g>
-                <g class="clock__hands">
-                  <line class="hand-h-line" id="hand-h" x1="50" y1="50" x2="50" y2="29" />
-                  <line class="hand-m-line" id="hand-m" x1="50" y1="50" x2="50" y2="19" />
-                  <line class="hand-s-line" id="hand-s" x1="50" y1="56" x2="50" y2="16" />
-                  <circle cx="50" cy="50" r="2.6" />
-                </g>
-              </svg>
-              <div class="clock__digits">
-                <p class="clock__time" id="clock-time">--:--</p>
-                <p class="clock__zone" id="clock-zone">pacific time</p>
-              </div>
-            </div>
-            <p class="clock__mood" id="clock-mood">&nbsp;</p>
-            <p class="clock__diff" id="clock-diff"></p>
-            <div class="status" id="tg-status" hidden>
-              <span class="status__label">status, via telegram</span>
-              <span class="status__text" id="tg-status-text"></span>
-              <span class="status__when" id="tg-status-when"></span>
-            </div>
-          </section>
+        <h3 class="sub">other repos</h3>
+        <ul class="repos" id="gh-repos">
+          <li class="empty">…</li>
+        </ul>
+      </section>
 
-          <!-- to do -->
-          <section class="card todo-card reveal" aria-labelledby="todo-h">
-            <svg class="clip" viewBox="0 0 24 64" aria-hidden="true">
-              <path d="M8 52V12.5a5.5 5.5 0 0 1 11 0V50a7.5 7.5 0 0 1-15 0V20.5" />
-            </svg>
-            <h2 id="todo-h" class="hand-h">to do</h2>
-            <ul class="todo" aria-label="things on my list">
-              <li><button type="button" class="check" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M4 5c5-.6 11-.5 16 .2.4 4.6.3 9.6-.2 14.4-5 .4-10.6.4-15.5-.1C3.8 14.7 3.7 9.8 4 5z"/><path class="tick" d="M7.5 12.5c1.5 1.3 2.6 2.8 3.6 4.3 2.2-4.6 5-8.5 9.4-12.3"/></svg></button><span>recompile isaac</span></li>
-              <li><button type="button" class="check" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M4 5c5-.6 11-.5 16 .2.4 4.6.3 9.6-.2 14.4-5 .4-10.6.4-15.5-.1C3.8 14.7 3.7 9.8 4 5z"/><path class="tick" d="M7.5 12.5c1.5 1.3 2.6 2.8 3.6 4.3 2.2-4.6 5-8.5 9.4-12.3"/></svg></button><span>go to bed at a normal time</span></li>
-              <li><button type="button" class="check" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M4 5c5-.6 11-.5 16 .2.4 4.6.3 9.6-.2 14.4-5 .4-10.6.4-15.5-.1C3.8 14.7 3.7 9.8 4 5z"/><path class="tick" d="M7.5 12.5c1.5 1.3 2.6 2.8 3.6 4.3 2.2-4.6 5-8.5 9.4-12.3"/></svg></button><span>pass the weeding test <span class="jp" lang="ja">草むしり検定 5級</span></span></li>
-            </ul>
-          </section>
-        </div>
+      <section class="block reveal" id="telegram" aria-labelledby="h-tg">
+        <h2 id="h-tg">say hi</h2>
+        <p>the quickest way to reach me is telegram, <a href="https://t.me/shisa">@shisa</a>. or leave something here:</p>
 
-        <!-- telegram -->
-        <section class="card letter tg reveal" id="telegram" aria-labelledby="tg-h">
-          <div class="stamp" aria-hidden="true">
-            <img id="tg-pic" alt="" width="160" height="160" decoding="async" />
-            <svg class="stamp__fallback"><use href="#d-plane" /></svg>
-          </div>
-          <h2 id="tg-h" class="hand-h">say hi on telegram</h2>
-          <p class="tg__handle">
-            <a href="https://t.me/shisa" class="circled" id="tg-handle">@shisa</a>
-          </p>
-          <p class="tg__intro" id="tg-intro">
-            that's the fastest way to reach me. you can also write something here and it'll open
-            telegram with your message ready to go.
-          </p>
-
-          <div class="tabs" role="tablist" aria-label="note or doodle" hidden>
+        <form class="note" id="note-form" autocomplete="off">
+          <div class="note__tabs" role="tablist" aria-label="write or draw" hidden>
             <button type="button" role="tab" id="tab-write" aria-controls="pane-write" aria-selected="true">write</button>
-            <button type="button" role="tab" id="tab-draw" aria-controls="pane-draw" aria-selected="false">draw</button>
+            <button type="button" role="tab" id="tab-draw" aria-controls="pane-draw" aria-selected="false" tabindex="-1">draw</button>
           </div>
-
-          <form class="tg__form" id="note-form" autocomplete="off">
-            <div class="pane" id="pane-write" role="tabpanel" aria-labelledby="tab-write">
-              <label class="sr-only" for="note-text">your message</label>
-              <textarea id="note-text" name="message" rows="5" maxlength="1000" placeholder="hi chiikabu! ..."></textarea>
+          <div id="pane-write" role="tabpanel" aria-labelledby="tab-write">
+            <label class="sr-only" for="note-text">message</label>
+            <textarea id="note-text" name="message" rows="4" maxlength="1000" placeholder="hi chiikabu…"></textarea>
+          </div>
+          <div id="pane-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
+            <div class="pad">
+              <canvas id="pad" aria-label="drawing pad"></canvas>
             </div>
-            <div class="pane" id="pane-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
-              <div class="pad">
-                <canvas id="pad" aria-label="drawing pad"></canvas>
-                <p class="pad__hint hand" aria-hidden="true">draw something!</p>
+            <div class="pad__tools">
+              <div class="inks" role="radiogroup" aria-label="pen color">
+                <button type="button" class="ink" data-ink="ink" aria-label="ink" aria-checked="true" role="radio"></button>
+                <button type="button" class="ink" data-ink="#e88aa2" aria-label="pink" aria-checked="false" role="radio"></button>
+                <button type="button" class="ink" data-ink="#7fb0dc" aria-label="blue" aria-checked="false" role="radio"></button>
+                <button type="button" class="ink" data-ink="#8cc59a" aria-label="green" aria-checked="false" role="radio"></button>
               </div>
-              <div class="pad__tools">
-                <div class="inks" role="radiogroup" aria-label="pen color">
-                  <button type="button" class="ink" data-ink="#45362f" aria-label="brown pen" aria-checked="true" role="radio"></button>
-                  <button type="button" class="ink" data-ink="#e5799a" aria-label="pink pen" aria-checked="false" role="radio"></button>
-                  <button type="button" class="ink" data-ink="#6aa6d8" aria-label="blue pen" aria-checked="false" role="radio"></button>
-                  <button type="button" class="ink" data-ink="#77b57f" aria-label="green pen" aria-checked="false" role="radio"></button>
-                </div>
-                <button type="button" class="tiny-btn" id="pad-undo">undo</button>
-                <button type="button" class="tiny-btn" id="pad-clear">clear</button>
-              </div>
+              <button type="button" class="text-btn" id="pad-undo">undo</button>
+              <button type="button" class="text-btn" id="pad-clear">clear</button>
             </div>
-            <div class="tg__from" hidden>
-              <label for="note-from">from</label>
-              <input id="note-from" name="from" maxlength="60" placeholder="your name or @ (optional)" />
-            </div>
+          </div>
+          <div class="note__row">
+            <label class="sr-only" for="note-from">your name</label>
+            <input id="note-from" name="from" maxlength="60" placeholder="your name or @ (optional)" hidden />
             <input class="hp" name="website" tabindex="-1" aria-hidden="true" />
-            <div class="tg__send">
-              <button class="btn btn--plane" type="submit" id="note-send">
-                <span id="note-send-label">open in telegram</span>
-                <svg class="plane" viewBox="0 0 32 32" aria-hidden="true"><use href="#d-plane" /></svg>
-              </button>
-              <p class="tg__msg hand" id="note-msg" aria-live="polite"></p>
-            </div>
-          </form>
-        </section>
-
-        <!-- current project -->
-        <section class="card project reveal" aria-labelledby="proj-h">
-          <span class="tape tape--grid tape--tl" aria-hidden="true"></span>
-          <span class="tape tape--pink tape--br" aria-hidden="true"></span>
-          <p class="label pixel">currently working on</p>
-          <h2 id="proj-h" class="project__title"><a href="https://github.com/chiikabu/the-browsing-of-isaac">the browsing of isaac</a></h2>
-          <p class="project__desc">
-            <i>the binding of isaac: repentance</i>, statically recompiled to webassembly. no emulator, no
-            x86 interpreter. the original game code gets lifted out of the windows exe and rebuilt so
-            your browser can run it, bugs and all.
-          </p>
-
-          <figure class="pipeline" aria-label="how it works: isaac.exe to ghidra p-code to C to wasm to your browser">
-            <svg id="pipeline" aria-hidden="true"></svg>
-          </figure>
-
-          <div class="project__meta">
-            <ul class="project__stats" id="proj-stats" aria-label="repo stats">
-              <li><span class="pixel">★</span> <b id="proj-stars">5</b> stars</li>
-              <li>last push <b id="proj-pushed">recently</b></li>
-            </ul>
-            <div class="langbar" id="proj-langs" aria-label="languages"></div>
+            <button class="btn" type="submit" id="note-send">
+              <span id="note-send-label">open in telegram</span>
+              <svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane" /></svg>
+            </button>
           </div>
+          <p class="fine" id="note-msg" aria-live="polite">this opens telegram with your message filled in.</p>
+        </form>
+      </section>
 
-          <div class="commits" id="proj-commits-wrap" hidden>
-            <p class="hand commits__h">latest commits</p>
-            <ol class="commits__list" id="proj-commits"></ol>
-          </div>
-
-          <div class="project__go">
-            <a class="btn btn--play" href="https://chiikabu.github.io/the-browsing-of-isaac/">play it in your browser</a>
-            <a class="btn btn--ghost" href="https://github.com/chiikabu/the-browsing-of-isaac">read the source</a>
-          </div>
-          <p class="project__fine">
-            needs a browser with webassembly jspi + webgl2 (chrome is the safe bet). personal project, not
-            affiliated with the game's publishers.
-          </p>
-        </section>
-
-        <!-- github -->
-        <section class="card gh reveal" aria-labelledby="gh-h">
-          <span class="tape tape--mint tape--top" aria-hidden="true"></span>
-          <header class="gh__head">
-            <h2 id="gh-h" class="hand-h">github stuff</h2>
-            <p class="gh__who" id="gh-who"><a href="https://github.com/chiikabu">@chiikabu</a></p>
-          </header>
-
-          <div class="tracker">
-            <p class="tracker__h hand" id="tracker-h">contributions, last year</p>
-            <div class="tracker__grid" id="tracker"></div>
-            <p class="tracker__key" aria-hidden="true">
-              <span>less</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>more</span>
-            </p>
-          </div>
-
-          <div class="gh__cols">
-            <div class="gh__left">
-              <div class="log">
-                <p class="hand log__h">lately</p>
-                <ol class="log__list" id="gh-log">
-                  <li class="log__empty">checking github…</li>
-                </ol>
-              </div>
-            </div>
-
-            <div class="gh__right">
-              <p class="hand log__h">other things i've made</p>
-              <ul class="repos" id="gh-repos">
-                <li class="log__empty">loading repos…</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <footer class="foot reveal">
-          <svg class="foot__bowl" viewBox="0 0 90 60" aria-hidden="true">
-            <path class="draw" d="M9 27c23 2 50 2 72-1-1 15-13 26-36 27-22 0-34-11-36-26z" />
-            <path class="draw" d="M28 52l-2 5h37l-2-5" />
-            <path class="draw noodle" d="M22 26c3-6 6-6 8 0 3-6 6-6 8 0 3-6 6-6 8 0 3-6 6-6 8 0 3-6 6-6 8 0" />
-            <path class="draw" d="M55 4 40 25M67 6 49 25" />
-            <circle class="naruto" cx="66" cy="22" r="5" />
+      <footer class="foot reveal">
+        <button class="kabu" id="kabu" type="button" aria-label="poke kabu">
+          <span class="bubble" id="kabu-says" lang="ja" aria-live="polite" hidden></span>
+          <svg viewBox="0 0 120 140" aria-hidden="true">
+            <g class="kabu__art">
+              <path class="leaf" d="M56 42c-6-8-18-12-23-22-4-8 3-14 10-10 8 5 13 18 14 30" />
+              <path class="leaf" d="M62 41c2-11 8-25 20-30 9-3 15 5 10 12-6 9-18 13-28 19" />
+              <path class="kabu__body" d="M60 40c23-1 41 15 40 36-1 20-18 33-36 41-2 1-6 1-8 0-18-7-36-20-36-40 0-21 17-36 40-37z" />
+              <path class="kabu__line kabu__root" d="M60 117c0 7-2 12 1 17 1 2 4 2 5 0" />
+              <g class="kabu__eyes">
+                <ellipse cx="47" cy="78" rx="3" ry="3.8" />
+                <ellipse cx="73" cy="78" rx="3" ry="3.8" />
+              </g>
+              <ellipse class="blush" cx="38" cy="88" rx="7.5" ry="4.2" />
+              <ellipse class="blush" cx="82" cy="88" rx="7.5" ry="4.2" />
+              <path class="kabu__line" d="M56.5 84c1 3 3 3 3.5.5.5 2.5 2.5 2.5 3.5-.5" />
+            </g>
           </svg>
-          <p>thanks for stopping by! come back whenever.</p>
-          <p class="foot__small">
-            © <span id="year">2026</span> chiikabu · made with anime.js, rough.js and a lot of tape
-          </p>
-        </footer>
-
-        <!-- loose stickers, drag them around (they don't do anything, they're just nice) -->
-        <div class="loose reveal" aria-hidden="true">
-          <svg class="sticker s-1" viewBox="0 0 24 24"><use href="#d-sparkle" /></svg>
-          <svg class="sticker s-2" viewBox="0 0 24 24"><use href="#d-heart" /></svg>
-          <svg class="sticker s-3" viewBox="0 0 24 24"><use href="#d-sparkle" /></svg>
-          <svg class="sticker s-4" viewBox="0 0 24 24"><use href="#d-heart" /></svg>
-          <svg class="sticker s-5" viewBox="0 0 48 44">
-            <path class="oni-rice" d="M24 3c4 0 8 6 13 14 5 8 9 14 8 19-1 5-7 6-21 6S4 41 3 36c-1-5 3-11 8-19C16 9 20 3 24 3z" />
-            <path class="oni-nori" d="M15 30.5c6-.4 12-.4 18 0l.4 11.2c-6 .5-12 .5-18.6 0z" />
-            <ellipse class="oni-eye" cx="19" cy="22" rx="1.4" ry="1.8" /><ellipse class="oni-eye" cx="29" cy="22" rx="1.4" ry="1.8" />
-            <ellipse class="oni-blush" cx="15.5" cy="25.5" rx="2.8" ry="1.6" /><ellipse class="oni-blush" cx="32.5" cy="25.5" rx="2.8" ry="1.6" />
-          </svg>
-        </div>
-      </main>
+        </button>
+        <p>© <span id="year">2026</span> chiikabu · <a href="https://github.com/chiikabu/bio-site">source</a></p>
+      </footer>
     </div>
 
     <script type="module" src="/src/main.js"></script>

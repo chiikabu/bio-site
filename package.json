@@ -10,13 +10,10 @@
     "snapshot": "node scripts/snapshot-github.mjs"
   },
   "dependencies": {
-    "@fontsource/dotgothic16": "5.3.0",
-    "@fontsource/gaegu": "5.3.0",
-    "@fontsource/hachi-maru-pop": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/zen-maru-gothic": "5.3.0",
     "animejs": "4.5.0",
-    "perfect-freehand": "1.2.3",
-    "roughjs": "4.6.6"
+    "perfect-freehand": "1.2.3"
   },
   "devDependencies": {
     "vite": "8.3.0"
