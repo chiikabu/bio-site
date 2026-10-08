@@ -24,7 +24,7 @@ export const DEFAULT_CONTENT = {
       '*the binding of isaac: repentance*, running in the browser. the windows exe is lifted through ghidra into c, then compiled to webassembly with emscripten.\n\n' +
       "there's no emulator or interpreter: it's the original game code, bugs included, with a thin host layer standing in for win32, opengl, openal and the c runtime.",
     chain: ['isaac.exe', 'ghidra p-code', 'c', 'emscripten', 'wasm'],
-    play: 'https://chiikabu.github.io/the-browsing-of-isaac/',
+    play: 'https://tboi.online',
     playLabel: 'play it in your browser',
     fine: "needs webassembly jspi and webgl2, so chrome for now. personal project, not affiliated with the game's publishers.",
   },
