@@ -5,7 +5,7 @@ my page. dark by default, light mode behind the toggle (it remembers).
 - **now / log / status**: short things that change often. edit them in the admin panel or straight from telegram, and every open tab picks them up within about 30 seconds, no reload
 - **projects**: a featured project with live stars, languages and latest commits, a few more projects, and *elsewhere*: pull requests i got merged into other people's repos
 - **activity**: a year of contributions as dots, plus recent public github events
-- **say hi**: visitors can write a note or draw a doodle; it lands in my telegram and the admin inbox
+- **say hi**: visitors can write a note or draw something (with a caption). the bot sends it to me as a photo, with a reply button when they leave their @, and it's in the admin inbox too
 - **clock**: my time in pacific. hover it to see how far ahead/behind you are
 
 [anime.js](https://animejs.com) v4 handles the motion (the fade-in, the theme icon morph, the dots, things sliding in when they update), [perfect-freehand](https://github.com/steveruizok/perfect-freehand) the doodle pad.

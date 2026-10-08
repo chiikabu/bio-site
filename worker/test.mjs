@@ -8,7 +8,7 @@ const env = {
   BOT_TOKEN: 'TOKEN',
   OWNER_CHAT_ID: '42',
   ADMIN_PASSWORD: 'hunter2hunter2',
-  MAX_PER_DAY: '4',
+  MAX_PER_DAY: '5',
   SITE_URL: 'https://chiikabu.moe',
   GITHUB_USER: 'chiikabu',
   FEATURED_REPO: 'isaac',
@@ -27,12 +27,14 @@ const ctx = { waitUntil: (p) => p };
 // fake telegram + github
 const sent = [];
 let githubCalls = 0;
+let failPhoto = false;
 globalThis.fetch = async (url, init = {}) => {
   url = String(url);
   if (url.startsWith('https://api.telegram.org/')) {
     const method = url.split('/').pop();
     const body = init.body instanceof FormData ? Object.fromEntries(init.body) : JSON.parse(init.body);
     sent.push({ method, body });
+    if (method === 'sendPhoto' && failPhoto) return new Response(JSON.stringify({ ok: false, description: 'PHOTO_INVALID_DIMENSIONS' }), { status: 400 });
     return new Response(JSON.stringify({ ok: true, result: true }));
   }
   if (url.startsWith('https://api.github.com/')) {
@@ -87,18 +89,28 @@ await ok(await call('/note', { method: 'POST', body: { message: 'hi', website: '
 await ok(await call('/note', { method: 'POST', body: { message: 'hello there', from: '@friend' }, headers: { ...site, 'CF-Connecting-IP': '1.1.1.1' } }));
 assert.equal(sent.at(-1).method, 'sendMessage');
 assert.match(sent.at(-1).body.text, /from: @friend\n\nhello there/);
+assert.deepEqual(sent.at(-1).body.reply_markup, { inline_keyboard: [[{ text: 'reply to @friend', url: 'https://t.me/friend' }]] });
 await ok(await call('/note', { method: 'POST', body: { message: 'again' }, headers: { ...site, 'CF-Connecting-IP': '1.1.1.1' } }), 429);
 const before = sent.length;
 await ok(await call('/note', { method: 'POST', body: { message: 'spam', website: 'x' }, headers: fresh() }));
 assert.equal(sent.length, before);
 const png = 'data:image/png;base64,' + Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex').toString('base64');
-await ok(await call('/note', { method: 'POST', body: { doodle: png }, headers: fresh() }));
+await ok(await call('/note', { method: 'POST', body: { doodle: png, from: 'not a handle' }, headers: fresh() }));
 assert.equal(sent.at(-1).method, 'sendPhoto');
 assert.ok(sent.at(-1).body.photo instanceof Blob);
+assert.equal(sent.at(-1).body.reply_markup, undefined);
+// telegram refuses it as a photo -> it still arrives, as a file, with the reply button
+failPhoto = true;
+await ok(await call('/note', { method: 'POST', body: { doodle: png, from: '@doodler', message: 'for you' }, headers: fresh() }));
+failPhoto = false;
+assert.deepEqual(sent.slice(-2).map((m) => m.method), ['sendPhoto', 'sendDocument']);
+assert.ok(sent.at(-1).body.document instanceof Blob);
+assert.match(sent.at(-1).body.caption, /doodle from chiikabu\.moe\nfrom: @doodler\n\nfor you/);
+assert.match(sent.at(-1).body.reply_markup, /t\.me\/doodler/);
 await ok(await call('/note', { method: 'POST', body: { doodle: 'data:image/png;base64,' + btoa('GIF89a..') }, headers: fresh() }), 400);
 await ok(await call('/note', { method: 'POST', body: { message: 'three' }, headers: fresh() }));
 await ok(await call('/note', { method: 'POST', body: { message: 'four' }, headers: fresh() }));
-await ok(await call('/note', { method: 'POST', body: { message: 'five' }, headers: fresh() }), 429); // MAX_PER_DAY = 4
+await ok(await call('/note', { method: 'POST', body: { message: 'five' }, headers: fresh() }), 429); // MAX_PER_DAY = 5
 
 // ---- admin auth ----
 assert.deepEqual(await ok(await call('/admin/methods', { headers: site })), { telegram: true, password: true });
@@ -127,8 +139,8 @@ await ok(await call('/admin/state', { headers: { ...site, Authorization: `Bearer
 
 // ---- admin data ----
 let a = await ok(await call('/admin/state', { headers: auth }));
-assert.equal(a.inbox.length, 4);
-assert.deepEqual(a.inbox.map((e) => e.doodle), [false, false, true, false]);
+assert.equal(a.inbox.length, 5);
+assert.deepEqual(a.inbox.map((e) => e.doodle), [false, false, true, true, false]);
 const doodleId = a.inbox.find((e) => e.doodle).id;
 const img = await ok(await call(`/admin/doodle/${doodleId}`, { headers: auth }));
 assert.equal(img.headers.get('content-type'), 'image/png');
@@ -161,7 +173,7 @@ assert.equal((await ok(await call('/state'))).status, null);
 
 await ok(await call(`/admin/inbox/${doodleId}`, { method: 'DELETE', headers: auth }));
 assert.equal(kv.has(`doodle:${doodleId}`), false);
-assert.equal((await ok(await call('/admin/state', { headers: auth }))).inbox.length, 3);
+assert.equal((await ok(await call('/admin/state', { headers: auth }))).inbox.length, 4);
 
 // ---- telegram ----
 const upd = (text, chat = 42) => ({ message: { text, chat: { id: chat }, from: { id: chat } } });

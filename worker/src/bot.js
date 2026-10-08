@@ -13,7 +13,9 @@ export function tg(env, method, body) {
     init.headers = { 'Content-Type': 'application/json' };
     init.body = JSON.stringify(body);
   }
-  return fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, init);
+  // TELEGRAM_API is only for local testing against a fake telegram
+  const base = String(env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$/, '');
+  return fetch(`${base}/bot${env.BOT_TOKEN}/${method}`, init);
 }
 
 export const toOwner = (env, text) => tg(env, 'sendMessage', { chat_id: env.OWNER_CHAT_ID, text, link_preview_options: { is_disabled: true } });

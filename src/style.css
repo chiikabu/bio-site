@@ -851,6 +851,12 @@ input:focus {
   cursor: crosshair;
 }
 
+.note__caption {
+  margin-top: 10px;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+}
+
 .pad__tools {
   display: flex;
   align-items: center;

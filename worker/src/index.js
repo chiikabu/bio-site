@@ -157,15 +157,32 @@ async function postNote(req, env) {
 
   if (botReady(env)) {
     const head = `✉️ ${png ? 'doodle' : 'note'} from chiikabu.moe${from ? `\nfrom: ${from}` : ''}`;
+    // if they left a telegram @, a button to reply to them right there
+    const handle = /^@[A-Za-z0-9_]{4,32}$/.test(from) ? from.slice(1) : null;
+    const markup = handle ? { inline_keyboard: [[{ text: `reply to ${from}`, url: `https://t.me/${handle}` }]] } : null;
     let res;
     if (png) {
-      const fd = new FormData();
-      fd.append('chat_id', env.OWNER_CHAT_ID);
-      fd.append('caption', `${head}${message ? `\n\n${message}` : ''}`.slice(0, 1024));
-      fd.append('photo', new Blob([png], { type: 'image/png' }), 'doodle.png');
-      res = await tg(env, 'sendPhoto', fd);
+      const send = (method, field) => {
+        const fd = new FormData();
+        fd.append('chat_id', env.OWNER_CHAT_ID);
+        fd.append('caption', `${head}${message ? `\n\n${message}` : ''}`.slice(0, 1024));
+        if (markup) fd.append('reply_markup', JSON.stringify(markup));
+        fd.append(field, new Blob([png], { type: 'image/png' }), `doodle-${day}.png`);
+        return tg(env, method, fd);
+      };
+      res = await send('sendPhoto', 'photo');
+      // telegram is picky about what counts as a photo; as a file it always goes through
+      if (!res.ok) {
+        console.error('sendPhoto said', res.status, await res.text());
+        res = await send('sendDocument', 'document');
+      }
     } else {
-      res = await tg(env, 'sendMessage', { chat_id: env.OWNER_CHAT_ID, text: `${head}\n\n${message}`, link_preview_options: { is_disabled: true } });
+      res = await tg(env, 'sendMessage', {
+        chat_id: env.OWNER_CHAT_ID,
+        text: `${head}\n\n${message}`,
+        link_preview_options: { is_disabled: true },
+        ...(markup ? { reply_markup: markup } : {}),
+      });
     }
     if (!res.ok) {
       console.error('telegram said', res.status, await res.text());

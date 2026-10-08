@@ -30,16 +30,16 @@ export const DEFAULT_CONTENT = {
   },
   projects: [
     {
-      name: 'gift-mono-finder',
-      repo: 'gift-mono-finder',
-      url: 'https://github.com/chiikabu/gift-mono-finder',
-      description: "which telegram gift backdrops match each gift model's colour, across all 64 collections. json and csv.",
-    },
-    {
       name: 'boi-portable',
       repo: 'boi-portable',
       url: 'https://github.com/chiikabu/boi-portable',
       description: 'the chunked, portable payload the browsing of isaac streams its data from.',
+    },
+    {
+      name: 'gift-mono-finder',
+      repo: 'gift-mono-finder',
+      url: 'https://github.com/chiikabu/gift-mono-finder',
+      description: "which telegram gift backdrops match each gift model's colour, across all 64 collections. json and csv.",
     },
   ],
   sections: { now: true, projects: true, elsewhere: true, log: true, activity: true, hi: true },

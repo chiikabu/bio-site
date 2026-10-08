@@ -7,6 +7,7 @@ export function initTelegram({ config, motion }) {
 
   const $form = document.getElementById('note-form');
   const $text = document.getElementById('note-text');
+  const $caption = document.getElementById('note-caption');
   const $from = document.getElementById('note-from');
   const $send = document.getElementById('note-send');
   const $label = document.getElementById('note-send-label');
@@ -91,6 +92,8 @@ export function initTelegram({ config, motion }) {
     if (mode === 'draw') {
       if (pad.isEmpty()) return say('draw something first.');
       body.doodle = pad.toDataURL();
+      // the drawing goes with its own caption, not whatever is sitting in the hidden write tab
+      body.message = $caption.value.trim();
     } else if (!message) {
       return say('write something first.');
     }
@@ -107,8 +110,10 @@ export function initTelegram({ config, motion }) {
       if (!res.ok) throw new Error(String(res.status));
       fly();
       say(mode === 'draw' ? 'got it, thank you!' : "sent, thank you! i'll read it soon.");
-      if (mode === 'draw') pad.clear();
-      else $text.value = '';
+      if (mode === 'draw') {
+        pad.clear();
+        $caption.value = '';
+      } else $text.value = '';
     } catch (err) {
       if (err.slow) say('that was a lot of notes at once. try again in a minute?');
       else say(`that didn't go through. <a href="https://t.me/${tg}">message me directly?</a>`, true);
