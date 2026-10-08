@@ -5,9 +5,7 @@ my page. dark by default, with a light mode toggle (it remembers your pick).
 - **github**: contribution dots, recent activity, repos, and live stats + commits for the-browsing-of-isaac
 - **telegram**: visitors can write a note or draw a doodle and it lands in my telegram (once the relay below is set up). i can also set a status line on the page by messaging my bot
 - **clock**: my time in pacific. hover it to see how far ahead/behind you are
-- [anime.js](https://animejs.com) v4 for the small stuff (the theme icon morph, the dots filling in, kabu), doodle pad by [perfect-freehand](https://github.com/steveruizok/perfect-freehand)
-
-kabu the turnip lives in the footer. poke it.
+- [anime.js](https://animejs.com) v4 for the small stuff (the theme icon morph, the dots filling in, the send button), doodle pad by [perfect-freehand](https://github.com/steveruizok/perfect-freehand)
 
 ## running it
 
@@ -77,4 +75,4 @@ spam brakes: one note per minute per ip, 100 a day total (`MAX_PER_DAY` in `wran
 
 ## credits
 
-fonts: Zen Maru Gothic, IBM Plex Mono and a tiny cut of Yomogi for the japanese (all SIL Open Font License, via fontsource / google fonts; Yomogi's license is in `src/fonts/`). profile picture comes straight from github. kabu is a hand-drawn svg.
+fonts: Zen Maru Gothic, IBM Plex Mono and a tiny cut of Yomogi for the japanese (all SIL Open Font License, via fontsource / google fonts; Yomogi's license is in `src/fonts/`). profile picture and favicon come straight from github.

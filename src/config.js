@@ -8,7 +8,8 @@ export const config = {
   telegram: 'shisa',
   timezone: 'America/Los_Angeles',
 
-  // swap for '/me.jpg' (drop the file in public/) if you want a different picture than github's
+  // swap for '/me.jpg' (drop the file in public/) if you want a different picture than github's.
+  // the favicon links at the top of index.html point at the same github picture
   avatar: 'https://avatars.githubusercontent.com/u/172942559?s=400&v=4',
 
   // the telegram relay worker (see worker/ + README). empty = notes open t.me instead

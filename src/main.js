@@ -8,7 +8,6 @@ import { animate, stagger } from 'animejs';
 import { config } from './config.js';
 import { initTheme } from './parts/theme.js';
 import { initClock } from './parts/clock.js';
-import { initKabu } from './parts/kabu.js';
 import { initGitHub } from './parts/github.js';
 import { initTelegram } from './parts/telegram.js';
 
@@ -16,13 +15,12 @@ document.documentElement.dataset.ready = '1';
 const motion = document.documentElement.classList.contains('motion');
 
 const avatar = document.getElementById('avatar');
-avatar.addEventListener('error', () => (avatar.src = '/favicon.svg'), { once: true });
+avatar.addEventListener('error', () => (avatar.hidden = true), { once: true });
 avatar.src = config.avatar;
 document.getElementById('year').textContent = new Date().getFullYear();
 
 initTheme({ motion });
 initClock({ timezone: config.timezone });
-initKabu({ motion });
 initTelegram({ config, motion });
 initGitHub({ config, motion });
 

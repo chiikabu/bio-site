@@ -171,6 +171,14 @@ i {
   box-shadow: 0 0 0 1px var(--line-2);
 }
 
+.top h1 {
+  grid-column: 2;
+}
+
+.top .theme {
+  grid-column: 3;
+}
+
 h1 {
   margin: 0;
   font-size: 25px;
@@ -687,88 +695,13 @@ input:focus {
 /* ---------- footer ---------- */
 
 .foot {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
   margin-top: 96px;
   font-size: 13px;
   color: var(--faint);
 }
 
 .foot p {
-  margin: 0 0 6px;
-}
-
-.kabu {
-  position: relative;
-  flex: none;
-  width: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.kabu svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.kabu__art {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-.kabu__body {
-  fill: #f5efe9;
-  stroke: #2a2321;
-  stroke-width: 3;
-}
-
-.leaf {
-  fill: #a9d6a0;
-  stroke: #2a2321;
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-
-.kabu__line {
-  fill: none;
-  stroke: #2a2321;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-[data-theme='dark'] .kabu__root {
-  stroke: #f5efe9;
-}
-
-.kabu__eyes {
-  fill: #2a2321;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.blush {
-  fill: #f6b0bf;
-}
-
-.bubble {
-  position: absolute;
-  left: 30px;
-  bottom: 42px;
-  padding: 2px 10px 3px;
-  border: 1px solid var(--line-2);
-  border-radius: 10px;
-  background: var(--raise);
-  color: var(--text);
-  font: 400 15px/1.4 var(--f-jp);
-  white-space: nowrap;
-  transform-origin: 0 100%;
-  pointer-events: none;
+  margin: 0;
 }
 
 /* ---------- motion ---------- */
