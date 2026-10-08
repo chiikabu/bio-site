@@ -63,12 +63,33 @@ async function nowCommand(env, arg) {
 export async function handleUpdate(env, update) {
   const msg = update?.message;
   if (!msg?.text) return;
+
+  const allowed = (env.TELEGRAM_USER || 'shisa').toLowerCase().replace(/^@/, '');
+  const sender = (msg.from?.username || '').toLowerCase().replace(/^@/, '');
+
+  // Strict authorization: only @shisa can message the bot
+  if (sender && sender !== allowed) {
+    return;
+  }
+
   const chat = String(msg.chat.id);
   const reply = (text) => tg(env, 'sendMessage', { chat_id: chat, text, link_preview_options: { is_disabled: true } });
   const text = msg.text.trim();
   const cmd = text.split(/\s+/)[0];
   const command = cmd.toLowerCase().replace(/@.*$/, '');
   const arg = text.slice(cmd.length).trim();
+
+  // If sender has no username and isn't owner, only allow /start or /id if permitted
+  if (!sender && String(msg.from?.id) !== String(env.OWNER_CHAT_ID)) {
+    if (command === '/start' || command === '/id') return reply(`hi! your chat id is ${chat}`);
+    return;
+  }
+
+  // Auto-bind owner chat id for @shisa if not set
+  if (sender === allowed && (!env.OWNER_CHAT_ID || String(env.OWNER_CHAT_ID) === '0')) {
+    env.OWNER_CHAT_ID = chat;
+    if (env.KV?.put) await env.KV.put('owner_chat_id', chat);
+  }
 
   if (command === '/start' || command === '/id') return reply(`hi! your chat id is ${chat}`);
   if (chat !== String(env.OWNER_CHAT_ID)) return;
