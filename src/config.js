@@ -11,7 +11,7 @@ export const config = {
   // the favicon links at the top of index.html point at the same github picture
   avatar: 'https://avatars.githubusercontent.com/u/172942559?s=400&v=4',
 
-  // the worker in worker/ (see README). empty = everything still works, just without live content,
-  // the admin panel, or notes going through the bot
-  api: (import.meta.env?.VITE_API_URL || '').replace(/\/$/, ''),
+  // the worker in worker/ (see README). defaults to current origin so live features,
+  // doodle pad, and admin panel work without explicit env var
+  api: (import.meta.env?.VITE_API_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, ''),
 };
