@@ -194,3 +194,13 @@
     height: 40px;
   }
 }
+
+.taskdlg__main:has(.portrait) > svg {
+  display: none;
+}
+
+.portrait {
+  display: block;
+  height: 220px;
+  margin: 4px auto 0;
+}

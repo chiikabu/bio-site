@@ -12,8 +12,13 @@ const SPRAY_INTERVAL_MS = 25;
 const POLYGON_CLOSE_DISTANCE = 5;
 const TEXT_FONT = "Tahoma, 'Segoe UI', sans-serif";
 const RIGHT_BUTTON = 2;
+const SEND_OUTCOMES = {
+  sent: 'Sent. Thank you!',
+  slow: 'Too many notes at once. Try again in a minute.',
+  failed: "That didn't go through. Try again in a bit.",
+};
 
-export function createPaint({ wm, dialogs, canSend, onSend }) {
+export function createPaint({ wm, dialogs, canSend, onSend, onAttach }) {
   const $ = (id) => document.getElementById(id);
   const $canvas = $('pad');
   const $sheet = $('paint-sheet');
@@ -23,6 +28,8 @@ export function createPaint({ wm, dialogs, canSend, onSend }) {
   const $colorPicker = $('paint-picker');
   const $help = $('paint-help');
   const $position = $('paint-pos');
+  const $sendNow = $('paint-send-now');
+  const $from = $('paint-from');
 
   const colors = { foreground: '#000000', background: '#ffffff' };
   const settings = { lineWidth: 1, eraserSize: 8, brushSize: 4, brushIsSquare: false, sprayRadius: 9, fillStyle: 'outline', zoom: 2, textSize: 14 };
@@ -493,6 +500,22 @@ export function createPaint({ wm, dialogs, canSend, onSend }) {
     link.click();
   }
 
+  const sender = () => $from.value.trim();
+
+  async function sendNow() {
+    if (!history.hasChanges()) return void ($help.textContent = 'Draw something first.');
+    $sendNow.disabled = true;
+    $help.textContent = 'Sending…';
+    const outcome = await onSend(toDataURL(), sender());
+    $help.textContent = SEND_OUTCOMES[outcome];
+    $sendNow.disabled = false;
+    if (outcome === 'sent') dialogs.msgbox({ title: 'Paint', icon: 'ic-mail', html: '<p>Your drawing is on its way to chiikabu. Thank you!</p>' });
+  }
+
+  function addMessage() {
+    onAttach(toDataURL(), sender());
+  }
+
   function startFresh() {
     abandonEverything();
     history.reset();
@@ -548,7 +571,8 @@ export function createPaint({ wm, dialogs, canSend, onSend }) {
       { label: 'New', action: newPicture },
       { label: 'Save As...', key: 'Ctrl+S', action: saveAsPng },
       '-',
-      { label: 'Send...', disabled: !canSend(), action: () => onSend(toDataURL()) },
+      { label: 'Send to chiikabu', disabled: !canSend(), action: sendNow },
+      { label: 'Send with a Message...', disabled: !canSend(), action: addMessage },
       '-',
       { label: 'Exit', key: 'Alt+F4', action: () => wm.close('paint') },
     ],
@@ -644,6 +668,9 @@ export function createPaint({ wm, dialogs, canSend, onSend }) {
   });
   $colorPicker.addEventListener('input', applyPickedColor);
   document.addEventListener('keydown', onKeyDown);
+  $sendNow.addEventListener('click', sendNow);
+  $('paint-add-note').addEventListener('click', addMessage);
+  $('paint-send').hidden = !canSend();
 
   buildToolBox();
   buildPalette();

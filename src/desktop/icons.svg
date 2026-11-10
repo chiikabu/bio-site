@@ -9,6 +9,7 @@
     <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4fb" /><stop offset="1" stop-color="#1b56ad" /></linearGradient>
     <linearGradient id="g-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3b48" /><stop offset="1" stop-color="#070b10" /></linearGradient>
     <linearGradient id="g-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dfb4" /><stop offset="1" stop-color="#cfa567" /></linearGradient>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6fb" /><stop offset="1" stop-color="#1583cf" /></linearGradient>
   </defs>
 
   <symbol id="cap-min" viewBox="0 0 12 10"><path d="M1.5 6.5h9V9h-9z" /></symbol>
@@ -132,12 +133,24 @@
     <path d="M11 22l4-4 3 2.5 3-4.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
     <path d="M11.5 13l.8 12M20.5 13l-.8 12" stroke="#8fb0c9" />
   </symbol>
-  <symbol id="ic-turnip" viewBox="0 0 32 32">
-    <path d="M16 12c7 0 10 4 10 8.5 0 5-4.5 8-10 9-5.5-1-10-4-10-9C6 16 9 12 16 12z" fill="#fbf7f2" stroke="#8b7b6b" />
-    <path d="M7 17c2.5-3.5 6-5 9-5s6.5 1.5 9 5c-3-1.5-6-2-9-2s-6 .5-9 2z" fill="#c9a2d9" stroke="#8a5fa0" stroke-width=".7" />
-    <path d="M16 12c-1-4-4-7-7.5-7.5 0 4 3 7 7.5 7.5zm0 0c1-4 4-7 7.5-7.5 0 4-3 7-7.5 7.5zm0 0V4" fill="#7fc36a" stroke="#3f7f33" stroke-linejoin="round" />
-    <circle cx="13" cy="21" r="1" fill="#5b4a3e" />
-    <circle cx="19" cy="21" r="1" fill="#5b4a3e" />
-    <path d="M14.8 23.5q1.2 1 2.4 0" fill="none" stroke="#5b4a3e" stroke-linecap="round" />
+  <symbol id="ic-github" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="13.5" fill="url(#g-dark)" stroke="#000" />
+    <circle cx="16" cy="16.2" r="11.4" fill="#f4f7fa" />
+    <path transform="translate(4 3.9)" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="url(#g-dark)" />
+    <path d="M4.6 14.2a11.5 11.5 0 0 1 22.8 0c-3.6-2.5-7.4-3.7-11.4-3.7s-7.8 1.2-11.4 3.7z" fill="#fff" opacity=".3" />
+  </symbol>
+  <symbol id="ic-x" viewBox="0 0 32 32">
+    <rect x="3" y="3" width="26" height="26" rx="6" fill="url(#g-dark)" stroke="#000" />
+    <rect x="4" y="4" width="24" height="24" rx="5" fill="none" stroke="#fff" stroke-opacity=".22" />
+    <path transform="translate(8.5 8.6) scale(.625)" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="#fff" />
+    <path d="M4 9a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v4.6c-3.9-2-7.9-3-12-3s-8.1 1-12 3z" fill="#fff" opacity=".24" />
+  </symbol>
+  <symbol id="ic-telegram" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="13.5" fill="url(#g-sky)" stroke="#0f5f9c" />
+    <circle cx="16" cy="16" r="12.5" fill="none" stroke="#fff" stroke-opacity=".35" />
+    <path d="M7.3 15.7l15.7-6.2-2.9 13.6-4.7-3.5-2.3 2.3z" fill="#fff" />
+    <path d="M12.2 18.1l.9 3.8 2.3-2.3z" fill="#b9d9ee" />
+    <path d="M12.2 18.1l10.8-8.6-7.6 10.1z" fill="#d8ebf7" />
+    <path d="M4.6 14.2a11.5 11.5 0 0 1 22.8 0c-3.6-2.5-7.4-3.7-11.4-3.7s-7.8 1.2-11.4 3.7z" fill="#fff" opacity=".3" />
   </symbol>
 </svg>

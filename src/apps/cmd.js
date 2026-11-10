@@ -40,7 +40,7 @@ const HELP = [
   'VER       Displays the version.',
   'WHOAMI    Displays who you are.',
 ];
-const TURNIP = ['    \\ | /', '   __\\|/__', '  /       \\', ' |  o   o  |', ' |    w    |', '  \\_______/', '', 'kabu the turnip. removed in bef893d.'];
+const USAGI = ['(\\ /)', '( . .)', 'c(")(")'];
 
 const notRecognized = (name) => `'${name}' is not recognized as an internal or external command,\noperable program or batch file.`;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -75,14 +75,14 @@ export function initCommandPrompt({ wm, dialogs, timezone }) {
 
   function readFile(name) {
     if (name === 'about.txt') return document.getElementById('bio').innerText.split('\n');
-    if (name === 'kabu.txt') return TURNIP;
+    if (name === 'usagi.txt') return USAGI;
     if (name !== 'log.txt') return null;
     return [...document.querySelectorAll('#log li')].flatMap((post) => [`[${post.querySelector('time').textContent}] ${post.querySelector('div').innerText}`, '']);
   }
 
   function listDirectory(showHidden) {
     const visible = ['<DIR>          Projects', '               about.txt', '               log.txt'];
-    const hidden = showHidden ? ['               kabu.txt'] : [];
+    const hidden = showHidden ? ['               usagi.txt'] : [];
     return [` Directory of ${HOME}`, '', ...visible, ...hidden, `               ${visible.length + hidden.length - 1} File(s)`];
   }
 
@@ -145,7 +145,7 @@ export function initCommandPrompt({ wm, dialogs, timezone }) {
     rm: () => print('nice try.'),
     vim: () => print('to exit: you cannot.'),
     matrix: () => (setColor('0a'), print('wake up, chiikabu...')),
-    kabu: () => printAll(TURNIP),
+    usagi: () => printAll(USAGI),
     hello: () => print('hi.'),
   };
 

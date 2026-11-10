@@ -65,12 +65,12 @@ Object.assign(commands, createCommands({ wm, dialogs, power, eggs, screensaver }
 const startMenu = initStartMenu({ dialogs, power, motion });
 const sidebar = initSidebar();
 const recycleBin = initRecycleBin({ dialogs });
-initSurface({ wm, dialogs, recycleBin, sidebar });
+initSurface({ wm, recycleBin, sidebar });
 initTray({ config, motion });
 initGlass();
 initClock({ timezone: config.timezone });
 
-const explorer = initExplorer({ close: () => wm.close('projects') });
+const explorer = initExplorer({ close: () => wm.close('projects'), recycleBin });
 initBrowser({ open: wm.open });
 initNotepad({ wm, dialogs });
 initTaskManager({ wm, dialogs });
@@ -84,8 +84,9 @@ createPaint({
   wm,
   dialogs,
   canSend: mail.canAttach,
-  onSend(png) {
-    mail.attach(png);
+  onSend: mail.sendDrawing,
+  onAttach(png, from) {
+    mail.attach(png, from);
     wm.open('mail');
   },
 });

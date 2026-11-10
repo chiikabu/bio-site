@@ -1,6 +1,6 @@
 import { bindMenuButton, showMenu } from '../desktop/menu.js';
 
-export function initExplorer({ close }) {
+export function initExplorer({ close, recycleBin }) {
   const $ = (id) => document.getElementById(id);
   const $ex = $('explorer');
   const $files = $('files');
@@ -19,7 +19,7 @@ export function initExplorer({ close }) {
   let at = 0;
 
   function select(id) {
-    const files = [...$files.querySelectorAll('.file')];
+    const files = [...$files.querySelectorAll('li:not(.is-deleted) > .file')];
     const file = files.find((f) => f.dataset.item === id) || files[0];
     selected = file?.dataset.item ?? null;
     for (const f of files) f.setAttribute('aria-selected', String(f === file));
@@ -52,6 +52,23 @@ export function initExplorer({ close }) {
     $details.replaceChildren(art, text);
   }
 
+  function recycle(file) {
+    const row = file.parentElement;
+    recycleBin.discard({
+      name: file.querySelector('.file__name').textContent,
+      icon: file.querySelector('use').getAttribute('href').slice(1),
+      type: file.querySelector('.file__type').textContent,
+      remove() {
+        row.classList.add('is-deleted');
+        select(null);
+      },
+      restore() {
+        row.classList.remove('is-deleted');
+        select(file.dataset.item);
+      },
+    });
+  }
+
   function launch(file) {
     select(file.dataset.item);
     if (file.dataset.play) $play.click();
@@ -68,7 +85,9 @@ export function initExplorer({ close }) {
   });
   $files.addEventListener('keydown', (e) => {
     const file = e.target.closest('.file');
-    if (file && e.key === 'Enter') launch(file);
+    if (!file) return;
+    if (e.key === 'Enter') launch(file);
+    else if (e.key === 'Delete') recycle(file);
   });
   $files.addEventListener('contextmenu', (e) => {
     const file = e.target.closest('.file');
@@ -81,6 +100,8 @@ export function initExplorer({ close }) {
         { label: 'Open in New Tab', disabled: !file.dataset.url, action: () => window.open(file.dataset.url, '_blank', 'noopener') },
         '-',
         { label: 'Copy Address', disabled: !file.dataset.url, action: () => navigator.clipboard?.writeText(file.dataset.url) },
+        '-',
+        { label: 'Delete', key: 'Del', action: () => recycle(file) },
       ],
       { x: e.clientX, y: e.clientY },
     );

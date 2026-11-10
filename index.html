@@ -97,7 +97,7 @@
             <h3 class="group">1. Get started</h3>
             <ul class="tasks">
               <li>
-                <button class="task" type="button" data-open="projects"><svg aria-hidden="true"><use href="#ic-folder" /></svg><span><b>View projects</b><small>what i've decompiled</small></span></button>
+                <button class="task" type="button" data-open="projects"><svg aria-hidden="true"><use href="#ic-folder" /></svg><span><b>View projects</b></span></button>
               </li>
               <li>
                 <button class="task" type="button" data-open="log"><svg aria-hidden="true"><use href="#ic-notepad" /></svg><span><b>Read the log</b><small>short posts</small></span></button>
@@ -279,7 +279,7 @@
             </button>
             <button class="tool" type="button" id="note-attach" hidden>
               <svg class="tool__icon" aria-hidden="true"><use href="#ic-paint" /></svg>
-              <span id="note-attach-label">Attach a Drawing...</span>
+              <span id="note-attach-label">Draw Something...</span>
             </button>
           </div>
           <p class="infobar">
@@ -325,6 +325,17 @@
             <button type="button" role="menuitem" data-menu="image">Image</button>
             <button type="button" role="menuitem" data-menu="colors">Colors</button>
             <button type="button" role="menuitem" data-menu="help">Help</button>
+          </div>
+          <div class="toolbar paint__send" id="paint-send" hidden>
+            <button class="tool tool--send" type="button" id="paint-send-now">
+              <svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-plane" /></svg>
+              <span>Send to chiikabu</span>
+            </button>
+            <input id="paint-from" maxlength="60" placeholder="your name or @ (optional)" aria-label="Your name or handle" />
+            <button class="tool" type="button" id="paint-add-note">
+              <svg class="tool__icon" aria-hidden="true"><use href="#ic-mail" /></svg>
+              <span>Add a Message...</span>
+            </button>
           </div>
           <div class="paint__main">
             <div class="paint__side" id="paint-side">

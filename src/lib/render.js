@@ -9,11 +9,22 @@ export function renderBio(bio) {
 
 const where = (url) => url.replace(/^(https?:\/\/(www\.)?|mailto:)/, '').replace(/\/$/, '');
 
+const PLATFORM_ICONS = [
+  [/(^|\.)github\.com$/, 'ic-github'],
+  [/(^|\.)(x|twitter)\.com$/, 'ic-x'],
+  [/(^|\.)(t\.me|telegram\.(me|org))$/, 'ic-telegram'],
+];
+
+function platformIcon(url) {
+  const host = URL.canParse(url) ? new URL(url).hostname : '';
+  return PLATFORM_ICONS.find(([pattern]) => pattern.test(host))?.[1] || 'ic-link';
+}
+
 export function renderLinks(links = []) {
   return links
     .map((l) => ({ ...l, url: safeUrl(l.url) }))
     .filter((l) => l.url)
-    .map((l) => `<li><a class="task" href="${esc(l.url)}" rel="me">${icon('ic-link')}<span><b>${esc(l.label)}</b><small>${esc(where(l.url))}</small></span></a></li>`)
+    .map((l) => `<li><a class="task" href="${esc(l.url)}" rel="me">${icon(platformIcon(l.url))}<span><b>${esc(l.label)}</b><small>${esc(where(l.url))}</small></span></a></li>`)
     .join('');
 }
 

@@ -2,7 +2,7 @@ import { restartPage } from './power.js';
 
 const KONAMI_CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 const POKES_PER_REACTION = 5;
-const POKE_REACTIONS = ['ow.', 'stop that.', 'that is my face.', "i'm telling telegram.", 'fine. keep going.'];
+const POKE_REACTIONS = ['ow.', 'stop that.', 'that is my face.', 'fine. keep going.'];
 const WIGGLE_MS = 500;
 
 const BLUE_SCREEN_TEXT = `A problem has been detected and chiikabu.moe has been shut down to prevent damage to your afternoon.

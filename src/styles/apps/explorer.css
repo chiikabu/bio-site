@@ -588,3 +588,14 @@
     flex-basis: 110px;
   }
 }
+
+.file img {
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.filelist > li.is-deleted {
+  display: none;
+}

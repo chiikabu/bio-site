@@ -6,12 +6,28 @@ const GRID_TOP = 8;
 const DRAG_THRESHOLD = 5;
 const REFRESH_BLINK_MS = 130;
 
-export function initSurface({ wm, dialogs, recycleBin, sidebar }) {
+export function initSurface({ wm, recycleBin, sidebar }) {
   const $desktop = document.getElementById('desktop');
   const $icons = $desktop.querySelector('.shortcuts');
+  const $bin = $icons.querySelector('[data-open="recycle"]');
+  let desktopHasFocus = false;
+
+  const selectedIcon = () => $icons.querySelector('.shortcut.is-selected');
+  const isRecycleBin = (icon) => icon === $bin;
 
   function select(icon) {
     for (const other of $icons.querySelectorAll('.shortcut')) other.classList.toggle('is-selected', other === icon);
+  }
+
+  function isOverBin(event) {
+    const box = $bin.getBoundingClientRect();
+    return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+  }
+
+  function place(item, dx, dy) {
+    item.dataset.dx = dx;
+    item.dataset.dy = dy;
+    item.style.translate = `${dx}px ${dy}px`;
   }
 
   function snapToGrid(item, droppedLeft, droppedTop) {
@@ -22,15 +38,28 @@ export function initSurface({ wm, dialogs, recycleBin, sidebar }) {
     const lastRow = Math.floor((desk.height - 90) / GRID);
     const column = Math.min(Math.max(0, Math.round((droppedLeft - GRID_LEFT) / GRID)), lastColumn);
     const row = Math.min(Math.max(0, Math.round((droppedTop - GRID_TOP) / GRID)), lastRow);
-    item.dataset.dx = column * GRID + GRID_LEFT - home.left;
-    item.dataset.dy = row * GRID + GRID_TOP - home.top;
-    item.style.translate = `${item.dataset.dx}px ${item.dataset.dy}px`;
+    place(item, column * GRID + GRID_LEFT - home.left, row * GRID + GRID_TOP - home.top);
+  }
+
+  function recycle(icon, { confirm }) {
+    const item = icon.parentElement;
+    recycleBin.discard(
+      {
+        name: icon.textContent.trim(),
+        icon: icon.querySelector('use').getAttribute('href').slice(1),
+        type: 'Shortcut',
+        remove: () => item.classList.add('is-deleted'),
+        restore: () => item.classList.remove('is-deleted'),
+      },
+      { confirm },
+    );
   }
 
   function startDrag(icon, downEvent) {
     const item = icon.parentElement;
     const start = { x: Number(item.dataset.dx || 0), y: Number(item.dataset.dy || 0) };
     const origin = item.getBoundingClientRect();
+    const canRecycle = !isRecycleBin(icon);
     let dragging = false;
 
     const move = (event) => {
@@ -40,37 +69,24 @@ export function initSurface({ wm, dialogs, recycleBin, sidebar }) {
       dragging = true;
       item.classList.add('is-dragging');
       item.style.translate = `${start.x + dx}px ${start.y + dy}px`;
+      $bin.classList.toggle('is-drop-target', canRecycle && isOverBin(event));
     };
     const drop = (event) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', drop);
       if (!dragging) return;
       item.classList.remove('is-dragging');
+      $bin.classList.remove('is-drop-target');
+      if (canRecycle && isOverBin(event)) {
+        place(item, start.x, start.y);
+        recycle(icon, { confirm: false });
+        return;
+      }
       snapToGrid(item, origin.left + event.clientX - downEvent.clientX, origin.top + event.clientY - downEvent.clientY);
     };
 
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', drop);
-  }
-
-  function moveToRecycleBin(icon) {
-    const item = icon.parentElement;
-    item.classList.add('is-deleted');
-    recycleBin.add({
-      name: icon.textContent.trim(),
-      icon: icon.querySelector('use').getAttribute('href').slice(1),
-      type: 'Shortcut',
-      restore: () => item.classList.remove('is-deleted'),
-    });
-  }
-
-  function confirmDelete(icon) {
-    dialogs.msgbox({
-      title: 'Delete Shortcut',
-      icon: 'ic-recycle-full',
-      html: `<p>Are you sure you want to move '${icon.textContent.trim()}' to the Recycle Bin?</p>`,
-      buttons: [{ label: 'Yes', action: () => moveToRecycleBin(icon) }, { label: 'No' }],
-    });
   }
 
   function showIconMenu(event) {
@@ -79,14 +95,13 @@ export function initSurface({ wm, dialogs, recycleBin, sidebar }) {
     event.preventDefault();
     event.stopPropagation();
     select(icon);
-    const isRecycleBin = icon.dataset.open === 'recycle';
     showMenu(
       [
         { label: 'Open', bold: true, action: () => wm.open(icon.dataset.open) },
-        ...(isRecycleBin ? [{ label: 'Empty Recycle Bin', disabled: recycleBin.isEmpty(), action: recycleBin.empty }] : []),
+        ...(isRecycleBin(icon) ? [{ label: 'Empty Recycle Bin', disabled: recycleBin.isEmpty(), action: recycleBin.empty }] : []),
         '-',
         { label: 'Create Shortcut', disabled: true },
-        { label: 'Delete', disabled: isRecycleBin, action: () => confirmDelete(icon) },
+        { label: 'Delete', key: 'Del', disabled: isRecycleBin(icon), action: () => recycle(icon, { confirm: true }) },
       ],
       { x: event.clientX, y: event.clientY },
     );
@@ -126,11 +141,25 @@ export function initSurface({ wm, dialogs, recycleBin, sidebar }) {
     );
   }
 
+  function onKeyDown(event) {
+    if (!desktopHasFocus || event.target.closest?.('input, textarea, select')) return;
+    const icon = selectedIcon();
+    const isUndo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z';
+    if (event.key === 'Delete' && icon && !isRecycleBin(icon)) recycle(icon, { confirm: true });
+    else if (isUndo && recycleBin.canUndo()) recycleBin.undo();
+    else return;
+    event.preventDefault();
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    desktopHasFocus = !!event.target.closest('#desktop') && !event.target.closest('.window, .sidebar');
+  });
   $desktop.addEventListener('pointerdown', (event) => {
     const icon = event.target.closest('.shortcut');
-    if (!event.target.closest('.window')) select(icon);
+    select(icon);
     if (icon && event.button === 0 && wm.isFloating()) startDrag(icon, event);
   });
   $icons.addEventListener('contextmenu', showIconMenu);
   $desktop.addEventListener('contextmenu', showDesktopMenu);
+  document.addEventListener('keydown', onKeyDown);
 }

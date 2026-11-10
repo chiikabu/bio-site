@@ -116,7 +116,17 @@
 
 #win-paint {
   --w: 560px;
-  --h: 512px;
+  --h: 544px;
+}
+
+.paint__send input {
+  flex: 1;
+  min-width: 0;
+  height: 23px;
+}
+
+.paint__send .tool--send {
+  font-weight: 600;
 }
 
 .paint__opts {

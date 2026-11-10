@@ -25,7 +25,7 @@ export function initMail({ config, motion, openPaint }) {
     drawing = dataUrl || '';
     for (const el of $form.querySelectorAll('[data-attached]')) el.hidden = !drawing;
     if (drawing) $thumb.src = drawing;
-    $attachLabel.textContent = drawing ? 'Edit Drawing...' : 'Attach a Drawing...';
+    $attachLabel.textContent = drawing ? 'Edit Drawing...' : 'Draw Something...';
   }
 
   if (api) {
@@ -34,6 +34,18 @@ export function initMail({ config, motion, openPaint }) {
     $attach.hidden = false;
     $attach.addEventListener('click', openPaint);
     document.getElementById('note-detach').addEventListener('click', () => setDrawing(''));
+  }
+
+  async function deliver({ message = '', from = '', doodle = '' }) {
+    const body = { from, message, website: '' };
+    if (doodle) body.doodle = doodle;
+    const response = await fetch(`${api}/note`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).catch(() => null);
+    if (response?.status === 429) return 'slow';
+    return response?.ok ? 'sent' : 'failed';
   }
 
   function say(text, html = false) {
@@ -60,34 +72,24 @@ export function initMail({ config, motion, openPaint }) {
     }
 
     if (!message && !drawing) return say('write or draw something first.');
-    const body = { from: $from.value.trim(), website: $form.elements.website.value, message };
-    if (drawing) body.doodle = drawing;
 
     $send.disabled = true;
     say('sending…');
-    try {
-      const res = await fetch(`${api}/note`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (res.status === 429) throw Object.assign(new Error('slow'), { slow: true });
-      if (!res.ok) throw new Error(String(res.status));
-      fly();
-      say(drawing ? 'got it, thank you!' : "sent, thank you! i'll read it soon.");
-      $text.value = '';
-      setDrawing('');
-    } catch (err) {
-      if (err.slow) say('that was a lot of notes at once. try again in a minute?');
-      else say(`that didn't go through. <a href="https://t.me/${tg}">message me directly?</a>`, true);
-    } finally {
-      $send.disabled = false;
-    }
+    const outcome = await deliver({ message, from: $from.value.trim(), doodle: drawing });
+    $send.disabled = false;
+    if (outcome === 'slow') return say('that was a lot of notes at once. try again in a minute?');
+    if (outcome === 'failed') return say(`that didn't go through. <a href="https://t.me/${tg}">message me directly?</a>`, true);
+    fly();
+    say(drawing ? 'got it, thank you!' : "sent, thank you! i'll read it soon.");
+    $text.value = '';
+    setDrawing('');
   });
 
   return {
     canAttach: () => !!api,
-    attach(dataUrl) {
+    sendDrawing: (dataUrl, from) => deliver({ doodle: dataUrl, from }),
+    attach(dataUrl, from) {
+      if (from) $from.value = from;
       setDrawing(dataUrl);
       if (motion) animate($thumb, { scale: [0.6, 1], opacity: [0, 1], duration: 260, ease: 'outBack(1.6)' });
     },
