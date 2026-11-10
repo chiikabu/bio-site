@@ -1,5 +1,3 @@
-// github data for the page, fetched with the worker's token and shared by every visitor,
-// so nobody's browser runs into github's 60-requests-an-hour limit
 import { collectGitHub } from '../../src/lib/gh.js';
 
 const CACHE = 'https://github.internal/v2';

@@ -1,43 +1,38 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>admin · chiikabu</title>
-    <meta name="theme-color" content="#171415" />
+    <meta name="theme-color" content="#14564a" />
     <link rel="icon" href="https://avatars.githubusercontent.com/u/172942559?s=64&amp;v=4" type="image/png" />
     <script>
       (function () {
-        var t = 'dark';
+        var d = document.documentElement;
         try {
-          t = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+          var g = JSON.parse(localStorage.getItem('chiikabu:glass') || 'null');
+          if (g && g.color) d.dataset.glass = g.color;
+          if (g && g.clear === false) d.dataset.opaque = '1';
         } catch (e) {}
-        document.documentElement.dataset.theme = t;
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
       })();
     </script>
   </head>
   <body>
-    <div class="wrap admin">
-      <header class="top">
-        <h1>admin</h1>
-        <nav class="admin__nav">
-          <a href="/">view site</a>
-          <button type="button" class="text-btn" id="logout" hidden>log out</button>
-        </nav>
-        <button class="theme" id="theme" type="button" aria-label="switch to light mode">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <g class="theme__rays">
-              <path d="M12 1.6v2.2M12 20.2v2.2M1.6 12h2.2M20.2 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5" />
-            </g>
-            <path class="theme__shape" d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11z" />
-          </svg>
-        </button>
+    <div class="window is-active admin">
+      <header class="titlebar">
+        <h1>Admin</h1>
       </header>
-      <main id="app" aria-live="polite">
-        <p class="fine">loading…</p>
-      </main>
+      <div class="window__body">
+        <nav class="admin__nav">
+          <a href="/">View site</a>
+          <button type="button" class="text-btn" id="logout" hidden>Log out</button>
+        </nav>
+        <main id="app" aria-live="polite">
+          <p class="fine">loading…</p>
+        </main>
+      </div>
     </div>
     <div class="toast" id="toast" role="status" hidden></div>
     <script type="module" src="/src/admin/main.js"></script>

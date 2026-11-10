@@ -1,26 +1,19 @@
-import '@fontsource/zen-maru-gothic/latin-500.css';
-import '@fontsource/zen-maru-gothic/latin-700.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '../style.css';
+import '../styles/base.css';
 import './admin.css';
 
 import { animate, stagger } from 'animejs';
 import { config } from '../config.js';
-import { initTheme } from '../parts/theme.js';
 import { DEFAULT_CONTENT, DEFAULT_LOG, SECTION_NAMES, LIMITS, mergeContent } from '../lib/content.js';
 import { block } from '../lib/markup.js';
 import { ago } from '../lib/time.js';
 import { logDate } from '../lib/render.js';
 
 const motion = document.documentElement.classList.contains('motion');
-initTheme({ motion });
 
 const api = config.api;
 const $app = document.getElementById('app');
 const $logout = document.getElementById('logout');
 const $toast = document.getElementById('toast');
-
-// ---------- tiny helpers ----------
 
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -52,14 +45,13 @@ function toast(text) {
 }
 
 function panel(title, hint, ...body) {
-  return h('section', { class: 'block panel' }, h('h2', {}, title), hint && h('p', { class: 'panel__hint' }, hint), ...body);
+  return h('section', { class: 'panel' }, h('h2', {}, title), hint && h('p', { class: 'panel__hint' }, hint), ...body);
 }
 
 function button(label, onclick, { quiet = false, danger = false } = {}) {
   return h('button', { type: 'button', class: quiet ? `text-btn${danger ? ' danger' : ''}` : 'btn', onclick }, label);
 }
 
-// disables a button while its action runs, and reports errors instead of throwing them away
 function busy(fn) {
   return async (e) => {
     const btn = e?.currentTarget;
@@ -74,8 +66,6 @@ function busy(fn) {
   };
 }
 
-// ---------- session + api ----------
-
 const KEY = 'chiikabu:admin';
 const session = {
   get() {
@@ -89,16 +79,12 @@ const session = {
   set(s) {
     try {
       localStorage.setItem(KEY, JSON.stringify(s));
-    } catch {
-      /* it'll just ask again next time */
-    }
+    } catch {}
   },
   clear() {
     try {
       localStorage.removeItem(KEY);
-    } catch {
-      /* fine */
-    }
+    } catch {}
   },
 };
 
@@ -127,8 +113,6 @@ $logout.addEventListener('click', () => {
   session.clear();
   showLogin('logged out.');
 });
-
-// ---------- views ----------
 
 function show(...nodes) {
   $app.replaceChildren(...nodes);
@@ -229,8 +213,6 @@ async function showDashboard() {
   show(statusPanel(state), logPanel(state), inboxPanel(state), contentPanel(state));
 }
 
-// ---------- status ----------
-
 function statusPanel(state) {
   let status = state.status;
   const now = h('p', { class: 'current' });
@@ -263,8 +245,6 @@ function statusPanel(state) {
   );
 }
 
-// ---------- log ----------
-
 function logPanel(state) {
   let posts = state.log ?? DEFAULT_LOG;
   const list = h('ol', { class: 'posts' });
@@ -289,7 +269,7 @@ function logPanel(state) {
   paint();
 
   const text = h('textarea', { rows: 3, maxlength: LIMITS.log, placeholder: 'what happened? *italic* and [links](https://…) work', 'aria-label': 'new post' });
-  const count = h('span', { class: 'count mono' }, `0/${LIMITS.log}`);
+  const count = h('span', { class: 'count' }, `0/${LIMITS.log}`);
   text.addEventListener('input', () => (count.textContent = `${text.value.length}/${LIMITS.log}`));
   const post = busy(async (e) => {
     e.preventDefault();
@@ -309,8 +289,6 @@ function logPanel(state) {
     list,
   );
 }
-
-// ---------- inbox ----------
 
 function inboxPanel(state) {
   let inbox = state.inbox || [];
@@ -357,15 +335,12 @@ function inboxPanel(state) {
   return section;
 }
 
-// ---------- page content ----------
-
 let draftRef = null;
 const dirty = () => !!draftRef && !same(draftRef.draft, draftRef.base);
 window.addEventListener('beforeunload', (e) => {
   if (dirty()) e.preventDefault();
 });
 
-// only what differs from the defaults gets saved, so untouched parts keep following the defaults
 const toSave = (d) => Object.fromEntries(Object.keys(DEFAULT_CONTENT).filter((k) => !same(d[k], DEFAULT_CONTENT[k])).map((k) => [k, d[k]]));
 
 function contentPanel(state) {
@@ -414,7 +389,6 @@ function contentPanel(state) {
     return el;
   };
 
-  // list editor: rows of fields with up / down / remove, and an add button
   function rows(get, fields, addLabel, blank) {
     const wrap = h('div', { class: `rows${fields.length > 2 ? ' rows--wrap' : ''}`, style: `--cols:${Math.min(fields.length, 2)}` });
     const paint = () => {
@@ -507,6 +481,8 @@ function contentPanel(state) {
       preview,
       h('h3', { class: 'sub' }, 'links'),
       rows(() => d.links, [{ key: 'label', label: 'label', max: 24 }, { key: 'url', label: 'https://…' }], 'add a link', { label: '', url: '' }),
+      h('h3', { class: 'sub' }, 'tip jar'),
+      field('monero address', text(() => d.xmr, (v) => (d.xmr = v.trim()), { maxlength: 120, spellcheck: 'false', placeholder: '4… or 8…' }), 'shown in the tip jar window with a copy button and a qr code. empty hides the tip jar.'),
       h('h3', { class: 'sub' }, 'now'),
       h('p', { class: 'panel__hint' }, 'a few short rows. /now playing: something sets one from telegram.'),
       rows(() => d.now, [{ key: 'label', label: 'label', max: 20 }, { key: 'text', label: 'text (links work)', max: 200 }], 'add a row', { label: '', text: '' }),
@@ -540,8 +516,6 @@ function contentPanel(state) {
 
   return panel('page', 'everything else on the page. saving updates open tabs within half a minute.', body, bar);
 }
-
-// ---------- start ----------
 
 if (!api) showSetup();
 else {

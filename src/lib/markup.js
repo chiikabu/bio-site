@@ -1,13 +1,7 @@
-// a very small, very safe markup for text that comes from the admin panel or telegram.
-// everything is escaped first; the only things that turn into html are:
-//   *italic*   `code`   [label](https://link)   bare https://links
-// blank lines split paragraphs.
-
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
-// only http(s) and mailto, and only absolute urls
 export function safeUrl(u) {
   try {
     const url = new URL(String(u).trim());
@@ -53,7 +47,6 @@ export function block(src) {
     .join('');
 }
 
-// plain text version, for places like aria labels and telegram replies
 export function plain(src) {
   return String(src ?? '')
     .replace(/\[([^\]\n]+)\]\([^)\s]+\)/g, '$1')

@@ -1,0 +1,56 @@
+.calc {
+  background: var(--face);
+}
+
+.calc__screen {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 10px 10px 8px;
+  padding: 3px 6px 4px;
+  border: 1px solid;
+  border-color: #abadb3 #dbdfe6 #e3e9ef #e2e3ea;
+  background: #fff;
+}
+
+.calc__memory {
+  width: 10px;
+  color: #6d6d6d;
+}
+
+.calc__screen output {
+  flex: 1;
+  overflow: hidden;
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.calc__keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0 10px 10px;
+}
+
+.calc__keys button {
+  min-width: 0;
+  min-height: 26px;
+  padding: 0;
+  color: #1c3a8a;
+}
+
+.calc__keys .calc__wide {
+  grid-column: span 2;
+}
+
+.calc__keys [data-kind='operator'],
+.calc__keys [data-kind='memory'],
+.calc__keys [data-kind='clear'] {
+  color: #b5241a;
+}
+
+.calc__keys .is-pressed {
+  border-color: #2c628b;
+  background: linear-gradient(#e5f4fc, #c4e5f6 49%, #98d1ef 50%, #68b3db);
+}

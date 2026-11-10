@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>chiikabu</title>
-    <meta name="description" content="chiikabu. reverse engineer, mostly of games. currently recompiling the binding of isaac to webassembly." />
-    <meta name="theme-color" content="#171415" />
+    <meta name="description" content="chiikabu. i decompile games. currently the binding of isaac, running in a browser tab." />
+    <meta name="theme-color" content="#14564a" />
     <link rel="icon" href="https://avatars.githubusercontent.com/u/172942559?s=64&amp;v=4" type="image/png" />
     <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/172942559?s=180&amp;v=4" />
     <link rel="canonical" href="https://chiikabu.moe/" />
     <meta property="og:title" content="chiikabu" />
-    <meta property="og:description" content="reverse engineer, mostly of games. currently recompiling the binding of isaac to webassembly." />
+    <meta property="og:description" content="i decompile games. currently the binding of isaac, running in a browser tab." />
     <meta property="og:url" content="https://chiikabu.moe/" />
     <meta property="og:image" content="https://chiikabu.moe/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -18,137 +18,717 @@
     <script>
       (function () {
         var d = document.documentElement;
-        var t = 'dark';
         try {
-          t = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+          var g = JSON.parse(localStorage.getItem('chiikabu:glass') || 'null');
+          if (g && g.color) d.dataset.glass = g.color;
+          if (g && g.clear === false) d.dataset.opaque = '1';
+          if (g && g.alpha) d.style.setProperty('--glass-a', g.alpha);
         } catch (e) {}
-        d.dataset.theme = t;
         d.classList.add('js');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
-        // if the script never runs, don't leave the page invisible
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('motion');
+        try {
+          if (sessionStorage.getItem('chiikabu:booted')) return;
+        } catch (e) {}
+        d.classList.add('booting');
         setTimeout(function () {
-          if (!d.dataset.ready) d.classList.remove('motion');
-        }, 3000);
+          d.classList.remove('booting');
+        }, 6000);
       })();
     </script>
   </head>
   <body>
-    <svg class="defs" aria-hidden="true" focusable="false">
-      <symbol id="i-plane" viewBox="0 0 24 24">
-        <path d="M3 10.8 21 3.5l-5.2 17-4.4-5.4-3.3 3.9.3-5.7z" />
-        <path d="m8.4 13.3 12.6-9.8" />
-      </symbol>
-    </svg>
+    {{icons}}
 
-    <div class="wrap">
-      <header class="top reveal">
-        <img class="avatar" id="avatar" src="" alt="" width="104" height="104" decoding="async" />
-        <h1>chiikabu <span class="kana" lang="ja">ちいかぶ</span></h1>
-        <button class="theme" id="theme" type="button" aria-label="switch to light mode">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <g class="theme__rays">
-              <path d="M12 1.6v2.2M12 20.2v2.2M1.6 12h2.2M20.2 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5" />
-            </g>
-            <path class="theme__shape" d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11z" />
-          </svg>
-        </button>
-      </header>
+    <div class="boot" id="boot" aria-hidden="true">
+      <span class="usertile usertile--boot"><img data-avatar src="" alt="" width="126" height="126" /></span>
+      <p class="boot__name">chiikabu</p>
+      <p class="boot__msg"><i class="boot__ring"></i><span id="boot-msg">Welcome</span></p>
+      <p class="boot__hint" id="boot-hint"></p>
+    </div>
 
-      <div class="bio reveal" id="bio"><!--@bio--></div>
+    <div class="desktop" id="desktop">
+      <ul class="shortcuts">
+        <li><button class="shortcut" type="button" data-open="recycle" data-recycle-icon><svg aria-hidden="true"><use href="#ic-recycle" /></svg><span>Recycle Bin</span></button></li>
+        <li><button class="shortcut" type="button" data-open="welcome"><svg aria-hidden="true"><use href="#ic-welcome" /></svg><span>Welcome Center</span></button></li>
+        <li><button class="shortcut" type="button" data-open="projects"><svg aria-hidden="true"><use href="#ic-folder" /></svg><span>Projects</span></button></li>
+        <li><button class="shortcut" type="button" data-open="log"><svg aria-hidden="true"><use href="#ic-notepad" /></svg><span>log.txt</span></button></li>
+        <li><button class="shortcut" type="button" data-open="activity"><svg aria-hidden="true"><use href="#ic-taskmgr" /></svg><span>Task Manager</span></button></li>
+        <li><button class="shortcut" type="button" data-open="mail"><svg aria-hidden="true"><use href="#ic-mail" /></svg><span>Say hi</span></button></li>
+        <li><button class="shortcut" type="button" data-open="tip"><svg aria-hidden="true"><use href="#ic-coin" /></svg><span>Tip Jar</span></button></li>
+      </ul>
 
-      <p class="links reveal" id="links"><!--@links--></p>
-
-      <p class="time reveal" id="time">
-        it's <time id="clock"><span class="h">--</span><span class="colon">:</span><span class="m">--</span> <span class="ap"></span></time>
-        for me (pacific time).<span id="asleep"></span>
-      </p>
-      <p class="status reveal" id="status" hidden>
-        <span class="status__dot" aria-hidden="true"></span>
-        <span class="status__text" id="status-text"></span>
-        <span class="status__when" id="status-when"></span>
-      </p>
-
-      <section class="block reveal" data-section="now" aria-labelledby="h-now">
-        <h2 id="h-now">now</h2>
-        <dl class="now" id="now"><!--@now--></dl>
-      </section>
-
-      <section class="block reveal" data-section="projects" aria-labelledby="h-projects">
-        <h2 id="h-projects">projects</h2>
-        <article class="featured" id="featured"><!--@featured--></article>
-        <ul class="repos" id="projects"><!--@projects--></ul>
-        <div class="elsewhere" data-section="elsewhere" hidden>
-          <h3 class="sub">elsewhere</h3>
-          <p class="sub__note">merged pull requests in other people's repos</p>
-          <ul class="prs" id="prs"></ul>
-        </div>
-      </section>
-
-      <section class="block reveal" data-section="log" aria-labelledby="h-log">
-        <h2 id="h-log">log</h2>
-        <div id="log"><!--@log--></div>
-      </section>
-
-      <section class="block reveal" data-section="activity" aria-labelledby="h-activity">
-        <h2 id="h-activity">activity</h2>
-        <div class="tracker">
-          <div class="tracker__grid" id="tracker"></div>
-          <p class="tracker__total mono" id="tracker-total"></p>
-          <p class="tip mono" id="tip" role="tooltip" hidden></p>
-        </div>
-        <ol class="feed" id="gh-feed">
-          <li class="empty">checking github…</li>
-        </ol>
-      </section>
-
-      <section class="block reveal" id="telegram" data-section="hi" aria-labelledby="h-tg">
-        <h2 id="h-tg">say hi</h2>
-        <p>the quickest way to reach me is telegram, <a href="https://t.me/shisa">@shisa</a>. or leave something here:</p>
-
-        <form class="note" id="note-form" autocomplete="off">
-          <div class="note__tabs" role="tablist" aria-label="write or draw" hidden>
-            <button type="button" role="tab" id="tab-write" aria-controls="pane-write" aria-selected="true">write</button>
-            <button type="button" role="tab" id="tab-draw" aria-controls="pane-draw" aria-selected="false" tabindex="-1">draw</button>
+      <section class="window" id="win-welcome" data-win="welcome" data-icon="ic-welcome" data-x="0.5" data-y="0.22" aria-labelledby="t-welcome">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-welcome" /></svg>
+          <h2 class="titlebar__text" id="t-welcome">Welcome Center</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
           </div>
-          <div id="pane-write" role="tabpanel" aria-labelledby="tab-write">
-            <label class="sr-only" for="note-text">message</label>
-            <textarea id="note-text" name="message" rows="4" maxlength="1000" placeholder="hi chiikabu…"></textarea>
+        </header>
+        <div class="glassbar" aria-hidden="true">
+          <span class="navbtns"><i></i><i></i></span>
+          <div class="crumbs">
+            <svg><use href="#ic-welcome" /></svg>
+            <span class="crumbs__sep">▸</span>chiikabu<span class="crumbs__sep">▸</span>Welcome Center<span class="crumbs__sep">▸</span>
           </div>
-          <div id="pane-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
-            <div class="pad">
-              <canvas id="pad" aria-label="drawing pad"></canvas>
+        </div>
+        <div class="window__body welcome">
+          <div class="welcome__head">
+            <div class="welcome__user">
+              <span class="usertile usertile--sm"><img data-avatar src="" alt="" width="20" height="20" /></span>
+              <h1>chiikabu <span lang="ja">ちいかぶ</span></h1>
             </div>
-            <div class="pad__tools">
-              <div class="inks" role="radiogroup" aria-label="pen color">
-                <button type="button" class="ink" data-ink="ink" aria-label="ink" aria-checked="true" role="radio"></button>
-                <button type="button" class="ink" data-ink="#e88aa2" aria-label="pink" aria-checked="false" role="radio"></button>
-                <button type="button" class="ink" data-ink="#7fb0dc" aria-label="blue" aria-checked="false" role="radio"></button>
-                <button type="button" class="ink" data-ink="#8cc59a" aria-label="green" aria-checked="false" role="radio"></button>
+            <div class="welcome__info">
+              <span class="usertile usertile--lg"><img data-avatar src="" alt="" width="96" height="96" decoding="async" /></span>
+              <div class="welcome__text">
+                <div class="bio" id="bio">{{bio}}</div>
+                <p class="time" id="time">
+                  It's <time id="clock"><span class="h">--</span><span class="colon">:</span><span class="m">--</span> <span class="ap"></span></time>
+                  for me (Pacific Time).<span id="asleep"></span> <span id="ahead"></span>
+                </p>
               </div>
-              <button type="button" class="text-btn" id="pad-undo">undo</button>
-              <button type="button" class="text-btn" id="pad-clear">clear</button>
+            </div>
+            <span class="welcome__mark" aria-hidden="true">welcome</span>
+          </div>
+          <div class="welcome__list">
+            <h3 class="group">1. Get started</h3>
+            <ul class="tasks">
+              <li>
+                <button class="task" type="button" data-open="projects"><svg aria-hidden="true"><use href="#ic-folder" /></svg><span><b>View projects</b><small>what i've decompiled</small></span></button>
+              </li>
+              <li>
+                <button class="task" type="button" data-open="log"><svg aria-hidden="true"><use href="#ic-notepad" /></svg><span><b>Read the log</b><small>short posts</small></span></button>
+              </li>
+              <li>
+                <button class="task" type="button" data-open="activity"><svg aria-hidden="true"><use href="#ic-taskmgr" /></svg><span><b>Open Task Manager</b><small>github activity</small></span></button>
+              </li>
+              <li>
+                <button class="task" type="button" data-open="mail"><svg aria-hidden="true"><use href="#ic-mail" /></svg><span><b>Say hi</b><small>write a note or draw one</small></span></button>
+              </li>
+              <li>
+                <button class="task" type="button" data-open="tip"><svg aria-hidden="true"><use href="#ic-coin" /></svg><span><b>Tip jar</b><small>monero</small></span></button>
+              </li>
+              <li>
+                <button class="task" type="button" data-open="color"><svg aria-hidden="true"><use href="#ic-color" /></svg><span><b>Personalize</b><small>window color</small></span></button>
+              </li>
+            </ul>
+            <h3 class="group">2. Find me elsewhere</h3>
+            <ul class="tasks" id="links">{{links}}</ul>
+          </div>
+          <div class="welcome__foot">
+            <span class="welcome__legal">© <span id="year">2026</span> chiikabu · <a href="https://github.com/chiikabu/bio-site">source</a></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="window" id="win-projects" data-win="projects" data-section="projects" data-icon="ic-folder" data-x="0.62" data-y="0.5" data-start="closed" aria-labelledby="t-projects">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-folder" /></svg>
+          <h2 class="titlebar__text" id="t-projects">Projects</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="glassbar">
+          <span class="navbtns">
+            <button type="button" id="ex-back" aria-label="Back" disabled></button>
+            <button type="button" id="ex-forward" aria-label="Forward" disabled></button>
+          </span>
+          <div class="crumbs">
+            <svg aria-hidden="true"><use href="#ic-folder" /></svg>
+            <span class="crumbs__sep" aria-hidden="true">▸</span>chiikabu<span class="crumbs__sep" aria-hidden="true">▸</span><span id="crumb">Projects</span><span class="crumbs__sep" aria-hidden="true">▸</span>
+          </div>
+          <label class="search">
+            <span class="sr-only">Search projects</span>
+            <input type="search" id="file-search" placeholder="Search" autocomplete="off" />
+            <svg aria-hidden="true"><use href="#ic-search" /></svg>
+          </label>
+        </div>
+        <div class="window__body explorer" id="explorer" data-folder="projects">
+          <div class="cmdbar">
+            <button class="cmd cmd--menu" type="button" id="cmd-organize">Organize</button>
+            <button class="cmd cmd--menu" type="button" id="cmd-views">Views</button>
+            <a class="cmd" id="cmd-open" href="https://github.com/chiikabu">Open</a>
+            <a class="cmd" id="cmd-play" data-browse hidden>Play</a>
+          </div>
+          <div class="explorer__main">
+            <nav class="navpane" aria-label="Folders">
+              <h3>Favorite Links</h3>
+              <ul>
+                <li><button type="button" data-folder-link="projects" aria-current="true"><svg aria-hidden="true"><use href="#ic-folder" /></svg>Projects</button></li>
+                <li><button type="button" data-folder-link="elsewhere" hidden><svg aria-hidden="true"><use href="#ic-folder" /></svg>Elsewhere</button></li>
+                <li><a href="https://github.com/chiikabu"><svg aria-hidden="true"><use href="#ic-link" /></svg>GitHub</a></li>
+              </ul>
+            </nav>
+            <div class="files">
+              <ul class="filelist" id="files">{{files}}</ul>
+              <div class="elsewhere" data-section="elsewhere" hidden>
+                <p class="elsewhere__note">pull requests of mine that got merged into other people's repos</p>
+                <ul class="prs" id="prs"></ul>
+              </div>
+            </div>
+            <div class="preview" id="previews">{{previews}}</div>
+          </div>
+          <div class="detailspane" id="details"></div>
+        </div>
+      </section>
+
+      <section class="window" id="win-log" data-win="log" data-section="log" data-icon="ic-notepad" data-x="0.12" data-y="0.7" data-start="closed" aria-labelledby="t-log">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-notepad" /></svg>
+          <h2 class="titlebar__text" id="t-log">log.txt - Notepad</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body notepad-app" id="notepad">
+          <div class="menubar" role="menubar" data-menubar="notepad">
+            <button type="button" role="menuitem" data-menu="file">File</button>
+            <button type="button" role="menuitem" data-menu="edit">Edit</button>
+            <button type="button" role="menuitem" data-menu="format">Format</button>
+            <button type="button" role="menuitem" data-menu="view">View</button>
+            <button type="button" role="menuitem" data-menu="help">Help</button>
+          </div>
+          <div class="notepad" id="log" tabindex="0">{{log}}</div>
+          <div class="statusbar" id="notepad-status" hidden><span class="statusbar__right">Ln 1, Col 1</span></div>
+        </div>
+      </section>
+
+      <section class="window" id="win-activity" data-win="activity" data-section="activity" data-icon="ic-taskmgr" data-x="0.98" data-y="0.05" data-start="closed" aria-labelledby="t-activity">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-taskmgr" /></svg>
+          <h2 class="titlebar__text" id="t-activity">Windows Task Manager</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body taskmgr">
+          <div class="menubar" role="menubar" data-menubar="taskmgr">
+            <button type="button" role="menuitem" data-menu="file">File</button>
+            <button type="button" role="menuitem" data-menu="options">Options</button>
+            <button type="button" role="menuitem" data-menu="view">View</button>
+            <button type="button" role="menuitem" data-menu="help">Help</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Task Manager">
+            <button type="button" role="tab" id="tm-tab-apps" aria-controls="tm-apps" aria-selected="false" tabindex="-1">Applications</button>
+            <button type="button" role="tab" id="tm-tab-perf" aria-controls="tm-perf" aria-selected="true">Performance</button>
+            <button type="button" role="tab" id="tm-tab-act" aria-controls="tm-act" aria-selected="false" tabindex="-1">Activity</button>
+          </div>
+          <div class="tabpanel tm-apps" id="tm-apps" role="tabpanel" aria-labelledby="tm-tab-apps" hidden>
+            <div class="listview" id="tm-list" role="listbox" aria-label="Running tasks"></div>
+            <div class="tm-buttons">
+              <button class="btn" type="button" id="tm-end" disabled>End Task</button>
+              <button class="btn" type="button" id="tm-switch" disabled>Switch To</button>
+              <button class="btn" type="button" id="tm-new">New Task...</button>
             </div>
           </div>
-          <div class="note__row">
-            <label class="sr-only" for="note-from">your name</label>
-            <input id="note-from" name="from" maxlength="60" placeholder="your name or @ (optional)" hidden />
-            <input class="hp" name="website" tabindex="-1" aria-hidden="true" />
-            <button class="btn" type="submit" id="note-send">
-              <span id="note-send-label">open in telegram</span>
-              <svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane" /></svg>
+          <div class="tabpanel" id="tm-perf" role="tabpanel" aria-labelledby="tm-tab-perf">
+            <div class="perf">
+              <fieldset class="groupbox">
+                <legend>This Week</legend>
+                <div class="gauge" id="gauge-week"><div class="gauge__bar"></div><span class="gauge__num">0</span></div>
+              </fieldset>
+              <fieldset class="groupbox">
+                <legend>Contribution History</legend>
+                <div class="graph" id="tracker"></div>
+              </fieldset>
+              <fieldset class="groupbox">
+                <legend>Today</legend>
+                <div class="gauge" id="gauge-day"><div class="gauge__bar"></div><span class="gauge__num">0</span></div>
+              </fieldset>
+              <fieldset class="groupbox">
+                <legend>Last 30 Days</legend>
+                <div class="graph" id="tracker-days"></div>
+              </fieldset>
+            </div>
+            <div class="stats" id="stats"></div>
+          </div>
+          <div class="tabpanel" id="tm-act" role="tabpanel" aria-labelledby="tm-tab-act" hidden>
+            <ol class="feed" id="gh-feed">
+              <li class="empty">checking github…</li>
+            </ol>
+          </div>
+          <div class="statusbar"><span id="tm-procs">Processes: 0</span><span id="tracker-total">Contributions: …</span><span id="tracker-hover"></span></div>
+        </div>
+      </section>
+
+      <section class="window" id="telegram" data-win="mail" data-section="hi" data-icon="ic-mail" data-x="0.3" data-y="0.45" data-start="closed" aria-labelledby="t-mail">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-mail" /></svg>
+          <h2 class="titlebar__text" id="t-mail">New Message</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <form class="window__body mail" id="note-form" autocomplete="off">
+          <div class="toolbar">
+            <button class="tool tool--send" type="submit" id="note-send">
+              <svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-plane" /></svg>
+              <span id="note-send-label">Open in Telegram</span>
+            </button>
+            <button class="tool" type="button" id="note-attach" hidden>
+              <svg class="tool__icon" aria-hidden="true"><use href="#ic-paint" /></svg>
+              <span id="note-attach-label">Attach a Drawing...</span>
             </button>
           </div>
-          <p class="fine" id="note-msg" aria-live="polite">this opens telegram with your message filled in.</p>
+          <p class="infobar">
+            <svg aria-hidden="true"><use href="#ic-info" /></svg>
+            <span>the quickest way to reach me is telegram, <a href="https://t.me/shisa">@shisa</a>. or leave something here.</span>
+          </p>
+          <div class="mail__fields">
+            <span class="mail__label">To:</span>
+            <span class="mail__to">chiikabu</span>
+            <label class="mail__label" for="note-from" data-from hidden>From:</label>
+            <input id="note-from" name="from" maxlength="60" placeholder="your name or @ (optional)" data-from hidden />
+            <span class="mail__label" data-attached hidden>Attach:</span>
+            <span class="mail__attach" data-attached hidden>
+              <img id="note-thumb" alt="your drawing" width="48" height="36" />
+              <span>drawing.png</span>
+              <button class="text-btn" type="button" id="note-detach">Remove</button>
+            </span>
+          </div>
+          <div class="mail__pane" id="pane-write">
+            <label class="sr-only" for="note-text">Message</label>
+            <textarea id="note-text" name="message" rows="7" maxlength="1000" placeholder="hi chiikabu…"></textarea>
+          </div>
+          <input class="hp" name="website" tabindex="-1" aria-hidden="true" />
+          <div class="statusbar"><span id="note-msg" aria-live="polite">this opens telegram with your message filled in.</span></div>
         </form>
       </section>
 
-      <footer class="foot reveal">
-        <p>
-          © <span id="year">2026</span> chiikabu · <a href="https://github.com/chiikabu/bio-site">source</a>
-          <span class="live" id="live" hidden><span class="live__dot" aria-hidden="true"></span>live</span>
-        </p>
-      </footer>
+      <section class="window" id="win-paint" data-win="paint" data-icon="ic-paint" data-x="0.4" data-y="0.3" data-start="hidden" aria-labelledby="t-paint">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-paint" /></svg>
+          <h2 class="titlebar__text" id="t-paint">untitled - Paint</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body paint" id="paint">
+          <div class="menubar" role="menubar" data-menubar="paint">
+            <button type="button" role="menuitem" data-menu="file">File</button>
+            <button type="button" role="menuitem" data-menu="edit">Edit</button>
+            <button type="button" role="menuitem" data-menu="view">View</button>
+            <button type="button" role="menuitem" data-menu="image">Image</button>
+            <button type="button" role="menuitem" data-menu="colors">Colors</button>
+            <button type="button" role="menuitem" data-menu="help">Help</button>
+          </div>
+          <div class="paint__main">
+            <div class="paint__side" id="paint-side">
+              <div class="paint__tools" id="paint-tools" role="radiogroup" aria-label="Tools"></div>
+              <div class="paint__opts" id="paint-opts"></div>
+            </div>
+            <div class="paint__work" id="paint-work">
+              <div class="paint__sheet" id="paint-sheet">
+                <canvas id="pad" width="400" height="300" aria-label="Drawing canvas"></canvas>
+                <canvas id="pad-over" width="400" height="300" aria-hidden="true"></canvas>
+                <i class="paint__handle" data-resize="e"></i>
+                <i class="paint__handle" data-resize="s"></i>
+                <i class="paint__handle" data-resize="se"></i>
+              </div>
+            </div>
+          </div>
+          <div class="paint__colors" id="paint-colors">
+            <div class="paint__current" aria-hidden="true"><i id="paint-bg"></i><i id="paint-fg"></i></div>
+            <div class="paint__palette" id="paint-palette" role="group" aria-label="Colors"></div>
+            <input class="paint__picker" type="color" id="paint-picker" tabindex="-1" aria-label="Edit color" />
+          </div>
+          <div class="statusbar" id="paint-status">
+            <span id="paint-help">For Help, click Help Topics on the Help Menu.</span>
+            <span class="statusbar__right" id="paint-pos"></span>
+            <span id="paint-dim"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="window window--dialog" id="win-msg" data-win="msg" data-icon="ic-info" data-x="0.5" data-y="0.38" data-start="hidden" aria-labelledby="t-msg">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-info" /></svg>
+          <h2 class="titlebar__text" id="t-msg">Message</h2>
+          <div class="caption">
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body taskdlg">
+          <div class="taskdlg__main">
+            <svg id="msg-icon" aria-hidden="true"><use href="#ic-info" /></svg>
+            <div id="msg-body"></div>
+          </div>
+          <div class="taskdlg__buttons" id="msg-buttons"></div>
+        </div>
+      </section>
+
+      <section class="window window--dialog" id="win-run" data-win="run" data-icon="ic-run" data-x="0.02" data-y="0.96" data-start="hidden" aria-labelledby="t-run">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-run" /></svg>
+          <h2 class="titlebar__text" id="t-run">Run</h2>
+          <div class="caption">
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <form class="window__body taskdlg" id="run-form" autocomplete="off">
+          <div class="taskdlg__main">
+            <svg aria-hidden="true"><use href="#ic-run" /></svg>
+            <div>
+              <p>Type the name of a program, folder, document, or Internet resource, and Windows will open it for you.</p>
+              <label class="run__row">Open: <input id="run-input" list="run-list" spellcheck="false" /></label>
+              <datalist id="run-list">
+                <option value="notepad"></option>
+                <option value="mspaint"></option>
+                <option value="explorer"></option>
+                <option value="taskmgr"></option>
+                <option value="iexplore"></option>
+                <option value="calc"></option>
+                <option value="cmd"></option>
+                <option value="mines"></option>
+                <option value="winver"></option>
+              </datalist>
+            </div>
+          </div>
+          <div class="taskdlg__buttons">
+            <button class="btn btn--default" type="submit">OK</button>
+            <button class="btn" type="button" data-act="close">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="window window--dialog" id="win-tip" data-win="tip" data-section="tip" data-icon="ic-coin" data-x="0.5" data-y="0.4" data-start="closed" aria-labelledby="t-tip">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-coin" /></svg>
+          <h2 class="titlebar__text" id="t-tip">Tip Jar</h2>
+          <div class="caption">
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body taskdlg" id="tipjar">{{tip}}</div>
+      </section>
+
+      <section class="window window--dialog" id="win-color" data-win="color" data-icon="ic-color" data-x="0.5" data-y="0.3" data-start="hidden" aria-labelledby="t-color">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-color" /></svg>
+          <h2 class="titlebar__text" id="t-color">Window Color and Appearance</h2>
+          <div class="caption">
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body cpl">
+          <p class="instruction">Window Color and Appearance</p>
+          <p>You can change the color of windows, the Start menu, and the taskbar. Pick one of the available colors.</p>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Window color">
+            <button type="button" role="radio" data-glass="default" aria-checked="true"><i></i>Default</button>
+            <button type="button" role="radio" data-glass="graphite" aria-checked="false"><i></i>Graphite</button>
+            <button type="button" role="radio" data-glass="blue" aria-checked="false"><i></i>Blue</button>
+            <button type="button" role="radio" data-glass="teal" aria-checked="false"><i></i>Teal</button>
+            <button type="button" role="radio" data-glass="red" aria-checked="false"><i></i>Red</button>
+            <button type="button" role="radio" data-glass="orange" aria-checked="false"><i></i>Orange</button>
+            <button type="button" role="radio" data-glass="pink" aria-checked="false"><i></i>Pink</button>
+            <button type="button" role="radio" data-glass="frost" aria-checked="false"><i></i>Frost</button>
+          </div>
+          <label class="check"><input type="checkbox" id="glass-clear" checked /> Enable transparency</label>
+          <label class="slider">Color intensity: <input type="range" id="glass-alpha" min="12" max="80" value="34" /></label>
+        </div>
+      </section>
+
+      <section class="window" id="win-browser" data-win="browser" data-icon="ic-link" data-x="0.5" data-y="0.35" data-start="hidden" aria-labelledby="t-browser">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-link" /></svg>
+          <h2 class="titlebar__text" id="t-browser">Internet Explorer</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="glassbar">
+          <span class="navbtns" aria-hidden="true"><i></i><i></i></span>
+          <div class="crumbs">
+            <svg aria-hidden="true"><use href="#ic-link" /></svg>
+            <span id="browser-url"></span>
+          </div>
+          <button class="glassbtn" type="button" id="browser-refresh" aria-label="Refresh" title="Refresh">⟳</button>
+          <a class="glassbtn" id="browser-out" target="_blank" rel="noopener">Open in new tab</a>
+        </div>
+        <div class="window__body browser">
+          <div class="ietabs" aria-hidden="true">
+            <span class="ietab"><svg><use href="#ic-link" /></svg><span id="browser-tab"></span></span>
+          </div>
+          <iframe id="browser-frame" title="" allow="fullscreen; gamepad; autoplay" referrerpolicy="no-referrer"></iframe>
+          <div class="statusbar">
+            <span id="browser-status">Done</span>
+            <span class="progress" id="browser-progress" hidden><i></i></span>
+            <span class="statusbar__right">Internet | Protected Mode: On</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="window" id="win-calc" data-win="calc" data-icon="ic-calc" data-x="0.72" data-y="0.3" data-start="hidden" data-fixed aria-labelledby="t-calc">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-calc" /></svg>
+          <h2 class="titlebar__text" id="t-calc">Calculator</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body calc">
+          <div class="menubar" role="menubar" data-menubar="calc">
+            <button type="button" role="menuitem" data-menu="edit">Edit</button>
+            <button type="button" role="menuitem" data-menu="view">View</button>
+            <button type="button" role="menuitem" data-menu="help">Help</button>
+          </div>
+          <div class="calc__screen"><span class="calc__memory" id="calc-memory"></span><output id="calc-display">0</output></div>
+          <div class="calc__keys" id="calc-keys">
+            <span></span>
+            <button class="btn calc__wide" type="button" data-key="back" data-kind="clear">Backspace</button>
+            <button class="btn calc__wide" type="button" data-key="clear-entry" data-kind="clear">CE</button>
+            <button class="btn" type="button" data-key="clear" data-kind="clear">C</button>
+            <button class="btn" type="button" data-key="memory-clear" data-kind="memory">MC</button>
+            <button class="btn" type="button" data-key="7" data-kind="digit">7</button>
+            <button class="btn" type="button" data-key="8" data-kind="digit">8</button>
+            <button class="btn" type="button" data-key="9" data-kind="digit">9</button>
+            <button class="btn" type="button" data-key="/" data-kind="operator">/</button>
+            <button class="btn" type="button" data-key="sqrt" data-kind="operator">sqrt</button>
+            <button class="btn" type="button" data-key="memory-recall" data-kind="memory">MR</button>
+            <button class="btn" type="button" data-key="4" data-kind="digit">4</button>
+            <button class="btn" type="button" data-key="5" data-kind="digit">5</button>
+            <button class="btn" type="button" data-key="6" data-kind="digit">6</button>
+            <button class="btn" type="button" data-key="*" data-kind="operator">*</button>
+            <button class="btn" type="button" data-key="percent" data-kind="operator">%</button>
+            <button class="btn" type="button" data-key="memory-store" data-kind="memory">MS</button>
+            <button class="btn" type="button" data-key="1" data-kind="digit">1</button>
+            <button class="btn" type="button" data-key="2" data-kind="digit">2</button>
+            <button class="btn" type="button" data-key="3" data-kind="digit">3</button>
+            <button class="btn" type="button" data-key="-" data-kind="operator">-</button>
+            <button class="btn" type="button" data-key="reciprocal" data-kind="operator">1/x</button>
+            <button class="btn" type="button" data-key="memory-add" data-kind="memory">M+</button>
+            <button class="btn" type="button" data-key="0" data-kind="digit">0</button>
+            <button class="btn" type="button" data-key="negate" data-kind="digit">+/-</button>
+            <button class="btn" type="button" data-key="." data-kind="digit">.</button>
+            <button class="btn" type="button" data-key="+" data-kind="operator">+</button>
+            <button class="btn" type="button" data-key="=" data-kind="operator">=</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="window" id="win-cmd" data-win="cmd" data-icon="ic-cmd" data-x="0.2" data-y="0.62" data-start="hidden" aria-labelledby="t-cmd">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-cmd" /></svg>
+          <h2 class="titlebar__text" id="t-cmd">Command Prompt</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body console" id="console">
+          <div id="console-out"></div>
+          <label class="console__line">
+            <span>C:\Users\chiikabu&gt;</span>
+            <input id="console-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command" />
+          </label>
+        </div>
+      </section>
+
+      <section class="window" id="win-mines" data-win="mines" data-icon="ic-mines" data-x="0.6" data-y="0.36" data-start="hidden" data-fixed aria-labelledby="t-mines">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-mines" /></svg>
+          <h2 class="titlebar__text" id="t-mines">Mines</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="window__body mines">
+          <div class="menubar" role="menubar" data-menubar="mines">
+            <button type="button" role="menuitem" data-menu="game">Game</button>
+            <button type="button" role="menuitem" data-menu="help">Help</button>
+          </div>
+          <div class="mines__bar">
+            <output id="mines-left" aria-label="Mines left">010</output>
+            <button class="btn" type="button" id="mines-new">New Game</button>
+            <output id="mines-time" aria-label="Seconds">000</output>
+          </div>
+          <div class="mines__grid" id="mines-grid"></div>
+        </div>
+      </section>
+
+      <section class="window" id="win-recycle" data-win="recycle" data-icon="ic-recycle" data-x="0.26" data-y="0.3" data-start="hidden" aria-labelledby="t-recycle">
+        <header class="titlebar">
+          <svg class="titlebar__icon" aria-hidden="true"><use href="#ic-recycle" /></svg>
+          <h2 class="titlebar__text" id="t-recycle">Recycle Bin</h2>
+          <div class="caption">
+            <button class="caption__btn" type="button" data-act="min" aria-label="Minimize"><svg aria-hidden="true"><use href="#cap-min" /></svg></button>
+            <button class="caption__btn" type="button" data-act="max" aria-label="Maximize"><svg aria-hidden="true"><use href="#cap-max" /></svg></button>
+            <button class="caption__btn caption__close" type="button" data-act="close" aria-label="Close"><svg aria-hidden="true"><use href="#cap-close" /></svg></button>
+          </div>
+        </header>
+        <div class="glassbar" aria-hidden="true">
+          <span class="navbtns"><i></i><i></i></span>
+          <div class="crumbs">
+            <svg><use href="#ic-recycle" /></svg>
+            <span class="crumbs__sep">▸</span>Recycle Bin<span class="crumbs__sep">▸</span>
+          </div>
+        </div>
+        <div class="window__body explorer recycle">
+          <div class="cmdbar">
+            <button class="cmd" type="button" id="recycle-empty">Empty the Recycle Bin</button>
+            <button class="cmd" type="button" id="recycle-restore">Restore all items</button>
+          </div>
+          <div class="files">
+            <ul class="filelist" id="recycle-files"></ul>
+          </div>
+          <div class="detailspane">
+            <svg aria-hidden="true" data-recycle-icon><use href="#ic-recycle" /></svg>
+            <div><b>Recycle Bin</b><span id="recycle-details"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="Sidebar">
+        <div class="sidebar__top"><button type="button" id="sidebar-add" aria-label="Gadgets" title="Gadgets">+</button></div>
+        <div class="gadget gadget--clock" id="gadget-clock" data-gadget="Clock" role="img" aria-label="clock showing pacific time">
+          <svg viewBox="0 0 130 130" aria-hidden="true">
+            <defs>
+              <linearGradient id="g-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset=".5" stop-color="#8d949c" /><stop offset="1" stop-color="#e9edf0" /></linearGradient>
+              <radialGradient id="g-face" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#3c4756" /><stop offset=".6" stop-color="#10151c" /><stop offset="1" stop-color="#000" /></radialGradient>
+            </defs>
+            <circle cx="65" cy="65" r="62" fill="url(#g-chrome)" stroke="#2b2f34" />
+            <circle cx="65" cy="65" r="55" fill="url(#g-face)" stroke="#000" />
+            <g class="clock__ticks" id="clock-ticks"></g>
+            <text class="clock__zone" x="65" y="92" text-anchor="middle">pacific</text>
+            <path class="clock__hand clock__hand--h" id="hand-h" d="M65 69V36" />
+            <path class="clock__hand clock__hand--m" id="hand-m" d="M65 71V20" />
+            <path class="clock__hand clock__hand--s" id="hand-s" d="M65 77V17" />
+            <circle cx="65" cy="65" r="3.5" fill="#e8ebee" stroke="#000" stroke-width=".6" />
+            <path d="M18 52c8-24 30-36 54-32 14 2 26 11 32 23-22-12-58-12-86 9z" fill="#fff" opacity=".13" />
+          </svg>
+        </div>
+
+        <div class="gadget gadget--cal" id="gadget-cal" data-gadget="Calendar" aria-label="today's date where chiikabu is">
+          <span class="cal__dow" id="cal-dow"></span>
+          <span class="cal__day" id="cal-day"></span>
+          <span class="cal__month" id="cal-month"></span>
+        </div>
+
+        <section class="gadget gadget--notes" data-gadget="Notes" data-section="now" aria-labelledby="h-now">
+          <h2 id="h-now">now</h2>
+          <dl class="now" id="now">{{now}}</dl>
+        </section>
+
+        <div class="gadget gadget--photo" data-gadget="Slide Show">
+          <img data-avatar src="" alt="chiikabu's picture" width="120" height="120" decoding="async" />
+        </div>
+      </aside>
     </div>
+
+    <div class="toasts" id="toasts">
+      <div class="balloon" id="status" role="status" hidden>
+        <button class="balloon__close" type="button" id="status-close" aria-label="Close">×</button>
+        <p class="balloon__title"><svg aria-hidden="true"><use href="#ic-info" /></svg>chiikabu</p>
+        <p class="balloon__text" id="status-text"></p>
+        <p class="balloon__when" id="status-when"></p>
+      </div>
+    </div>
+
+    <div class="startmenu" id="startmenu" hidden>
+      <div class="startmenu__left">
+        <ul class="programs" id="programs">
+          <li><button type="button" data-open="welcome"><svg aria-hidden="true"><use href="#ic-welcome" /></svg><span>Welcome Center</span></button></li>
+          <li><button type="button" data-open="projects"><svg aria-hidden="true"><use href="#ic-folder" /></svg><span>Projects</span></button></li>
+          <li><button type="button" data-open="log"><svg aria-hidden="true"><use href="#ic-notepad" /></svg><span>Notepad<small>log.txt</small></span></button></li>
+          <li><button type="button" data-open="activity"><svg aria-hidden="true"><use href="#ic-taskmgr" /></svg><span>Task Manager</span></button></li>
+          <li><button type="button" data-open="mail"><svg aria-hidden="true"><use href="#ic-mail" /></svg><span>Say hi<small>New Message</small></span></button></li>
+          <li><button type="button" data-open="tip"><svg aria-hidden="true"><use href="#ic-coin" /></svg><span>Tip Jar</span></button></li>
+        </ul>
+        <ul class="programs programs--all" id="all-programs" hidden>
+          <li><button type="button" data-run="iexplore"><svg aria-hidden="true"><use href="#ic-link" /></svg><span>Internet Explorer</span></button></li>
+          <li><button type="button" data-open="calc"><svg aria-hidden="true"><use href="#ic-calc" /></svg><span>Calculator</span></button></li>
+          <li><button type="button" data-open="cmd"><svg aria-hidden="true"><use href="#ic-cmd" /></svg><span>Command Prompt</span></button></li>
+          <li><button type="button" data-open="mines"><svg aria-hidden="true"><use href="#ic-mines" /></svg><span>Mines</span></button></li>
+          <li><button type="button" data-open="paint"><svg aria-hidden="true"><use href="#ic-paint" /></svg><span>Paint</span></button></li>
+          <li><button type="button" data-open="log"><svg aria-hidden="true"><use href="#ic-notepad" /></svg><span>Notepad</span></button></li>
+          <li><button type="button" data-open="run"><svg aria-hidden="true"><use href="#ic-run" /></svg><span>Run...</span></button></li>
+          <li><button type="button" data-open="activity"><svg aria-hidden="true"><use href="#ic-taskmgr" /></svg><span>Task Manager</span></button></li>
+          <li><button type="button" data-open="welcome"><svg aria-hidden="true"><use href="#ic-welcome" /></svg><span>Welcome Center</span></button></li>
+          <li><button type="button" data-open="color"><svg aria-hidden="true"><use href="#ic-color" /></svg><span>Window Color and Appearance</span></button></li>
+        </ul>
+        <button class="allprograms" type="button" id="all-toggle" aria-expanded="false">All Programs</button>
+        <label class="startsearch">
+          <span class="sr-only">Search programs</span>
+          <input type="search" id="start-search" placeholder="Start Search" autocomplete="off" />
+          <svg aria-hidden="true"><use href="#ic-search" /></svg>
+        </label>
+      </div>
+      <div class="startmenu__right">
+        <span class="usertile usertile--start"><img data-avatar src="" alt="" width="48" height="48" /></span>
+        <p class="startmenu__user">chiikabu</p>
+        <ul id="start-links"></ul>
+        <ul>
+          <li><button type="button" data-open="color">Personalize</button></li>
+          <li><button type="button" data-open="run">Run...</button></li>
+        </ul>
+        <div class="startmenu__power">
+          <button class="power" type="button" id="power-sleep" aria-label="Sleep" title="Sleep"></button>
+          <button class="power power--lock" type="button" id="power-lock" aria-label="Lock" title="Lock this computer"></button>
+          <button class="power power--more" type="button" id="power-more" aria-label="Shut down options" title="Shut down options"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flyout" id="flyout" hidden></div>
+
+    <nav class="taskbar" aria-label="Taskbar">
+      <button class="orb" id="orb" type="button" aria-label="Start" aria-expanded="false" aria-controls="startmenu">
+        <svg viewBox="0 0 54 54" aria-hidden="true">
+          <defs>
+            <linearGradient id="orb-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fafc" /><stop offset=".5" stop-color="#6f7d8a" /><stop offset="1" stop-color="#cfd9e1" /></linearGradient>
+            <radialGradient id="orb-body" cx=".5" cy=".36" r=".66"><stop offset="0" stop-color="#4aa6f4" /><stop offset=".5" stop-color="#1857ab" /><stop offset="1" stop-color="#04163a" /></radialGradient>
+            <radialGradient id="orb-under" cx=".5" cy="1" r=".62"><stop offset="0" stop-color="#b6fbff" stop-opacity=".95" /><stop offset=".45" stop-color="#3fc2ff" stop-opacity=".5" /><stop offset="1" stop-color="#3fc2ff" stop-opacity="0" /></radialGradient>
+            <linearGradient id="orb-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9" /><stop offset="1" stop-color="#fff" stop-opacity=".12" /></linearGradient>
+            <linearGradient id="orb-star" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#bfeaff" /></linearGradient>
+            <clipPath id="orb-clip"><circle cx="27" cy="27" r="22.5" /></clipPath>
+          </defs>
+          <circle cx="27" cy="27" r="26.5" fill="#030a14" opacity=".7" />
+          <circle cx="27" cy="27" r="25.4" fill="url(#orb-rim)" />
+          <circle cx="27" cy="27" r="23.2" fill="#030f26" />
+          <circle cx="27" cy="27" r="22.5" fill="url(#orb-body)" />
+          <circle class="orb__under" cx="27" cy="27" r="22.5" fill="url(#orb-under)" />
+          <path class="orb__star" id="orb-star-px" fill="url(#orb-star)" d="" />
+          <path d="M3.5 25C5 12.5 15 4.5 27 4.5S49 12.5 50.5 25C43 20.8 35.5 19 27 19S11 20.8 3.5 25z" fill="url(#orb-gloss)" clip-path="url(#orb-clip)" />
+          <circle cx="27" cy="27" r="22.5" fill="none" stroke="#c9ecff" stroke-opacity=".3" />
+        </svg>
+      </button>
+      <button class="quick" type="button" data-show-desktop aria-label="Show Desktop" title="Show Desktop">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3h13v8.5h-13z" fill="#6fb6f0" stroke="#fff" /><path d="M5.5 14h5M8 11.5V14" stroke="#fff" /></svg>
+      </button>
+      <button class="quick quick--next" type="button" id="flip" aria-label="Switch between windows" title="Switch between windows">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2h9v7h-9z" fill="#3f79b8" stroke="#fff" /><path d="M3.5 4.5h9v7h-9z" fill="#5a9bd8" stroke="#fff" /><path d="M1.5 7h9v7h-9z" fill="#8cc4f2" stroke="#fff" /></svg>
+      </button>
+      <div class="tasks-strip" id="tasks"></div>
+      <div class="tray">
+        <button class="tray__btn" type="button" id="tray-volume" aria-label="Volume" title="Volume">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 9.5h3l4-3.5v8l-4-3.5h-3z" fill="#fff" /><path class="tray__waves" d="M10.5 6.5c1 1 1 3 0 4M12.5 4.5c2 2 2 6 0 8" fill="none" stroke="#fff" stroke-linecap="round" /><path class="tray__mute" d="M10.5 6l4 4m0-4l-4 4" stroke="#ff6a4d" stroke-width="1.6" stroke-linecap="round" /></svg>
+        </button>
+        <button class="tray__btn" type="button" id="tray-network" aria-label="Network" title="Network">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h8v6h-8zM6.5 6h8v6h-8z" fill="#7fc4f5" stroke="#fff" /></svg>
+        </button>
+        <span class="live" id="live" hidden><span class="live__dot" aria-hidden="true"></span><span class="sr-only">live</span></span>
+        <button class="tray__btn tray__btn--clock" type="button" id="tray-time" aria-label="Date and time"><time class="tray__clock" id="tray-clock"></time></button>
+      </div>
+    </nav>
 
     <script type="module" src="/src/main.js"></script>
   </body>

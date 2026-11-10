@@ -1,4 +1,3 @@
-// "3h ago", "yesterday", "2 weeks ago". short and lowercase, like a margin note
 export function ago(date, now = Date.now()) {
   const then = typeof date === 'number' ? date : Date.parse(date);
   if (!Number.isFinite(then)) return '';
@@ -19,7 +18,6 @@ export function ago(date, now = Date.now()) {
   return y === 1 ? 'a year ago' : `${y} years ago`;
 }
 
-// pieces of the current time in some IANA zone
 export function zonedParts(timeZone, date = new Date()) {
   const fmt = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -41,14 +39,12 @@ export function zonedParts(timeZone, date = new Date()) {
   };
 }
 
-// offset (minutes) of a zone from UTC at a given moment
 export function zoneOffset(timeZone, date = new Date()) {
   const asUtc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
   const asZone = new Date(date.toLocaleString('en-US', { timeZone }));
   return Math.round((asZone - asUtc) / 60000);
 }
 
-// "3h", "2d", "5w": for narrow columns where "ago" is implied
 export function agoShort(date, now = Date.now()) {
   const then = typeof date === 'number' ? date : Date.parse(date);
   if (!Number.isFinite(then)) return '';

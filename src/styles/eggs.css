@@ -1,0 +1,189 @@
+.toasts {
+  position: fixed;
+  right: 8px;
+  bottom: 42px;
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.toasts .balloon {
+  pointer-events: auto;
+}
+
+.usertile--lg {
+  cursor: pointer;
+}
+
+.motion .usertile.is-poked {
+  animation: poked 0.5s;
+}
+
+@keyframes poked {
+  20% {
+    rotate: -7deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+  80% {
+    rotate: -3deg;
+  }
+}
+
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  width: 100%;
+  height: 100%;
+  cursor: none;
+}
+
+.bsod {
+  position: fixed;
+  inset: 0;
+  z-index: 7000;
+  margin: 0;
+  padding: 8vh 6vw;
+  overflow: hidden;
+  background: #0000aa;
+  color: #fff;
+  font: 16px/1.5 var(--mono);
+  white-space: pre-wrap;
+  cursor: none;
+}
+
+[data-classic] .window {
+  padding: 2px 3px 3px;
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  border-radius: 0;
+  background: #d4d0c8;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 1px 1px 0 #000;
+}
+
+[data-classic] .titlebar {
+  height: 20px;
+  margin-bottom: 2px;
+  padding: 0 2px;
+  background: linear-gradient(to right, #0a246a, #a6caf0);
+}
+
+[data-classic] .window:not(.is-active) .titlebar {
+  background: linear-gradient(to right, #808080, #c0c0c0);
+}
+
+[data-classic] .titlebar__text {
+  font: 700 12px/20px Tahoma, var(--ui);
+  color: #fff;
+  text-shadow: none;
+}
+
+[data-classic] .caption {
+  align-self: center;
+  gap: 2px;
+  height: 14px;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-classic] .caption__btn,
+[data-classic] .window:not(.is-active) .caption__btn {
+  width: 16px;
+  height: 14px;
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: #d4d0c8;
+  box-shadow: none;
+}
+
+[data-classic] .caption__btn::before {
+  display: none;
+}
+
+[data-classic] .caption__btn svg {
+  width: 9px;
+  height: 8px;
+  fill: #000;
+  stroke: none;
+}
+
+[data-classic] .window__body {
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow: none;
+}
+
+[data-classic] .glassbar {
+  padding: 2px;
+}
+
+[data-classic] .taskbar {
+  border-top: 1px solid #fff;
+  background: #d4d0c8;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #000;
+}
+
+[data-classic] .taskbtn {
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  border-radius: 0;
+  background: #d4d0c8;
+  box-shadow: none;
+  color: #000;
+  text-shadow: none;
+}
+
+[data-classic] .taskbtn.is-active {
+  border-color: #404040 #fff #fff #404040;
+  background: repeating-conic-gradient(#fff 0 25%, #d4d0c8 0 50%) 0 0 / 2px 2px;
+  box-shadow: none;
+  font-weight: 700;
+}
+
+[data-classic] .tray {
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  background: none;
+  box-shadow: none;
+}
+
+[data-classic] .tray__btn {
+  color: #000;
+}
+
+[data-classic] .tray__btn svg,
+[data-classic] .quick svg {
+  filter: drop-shadow(0 0 1px #000);
+}
+
+[data-classic] .startmenu {
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  border-radius: 0;
+  background: #d4d0c8;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 1px 1px 0 #000;
+  color: #000;
+}
+
+[data-classic] .startmenu__right a,
+[data-classic] .startmenu__right button:not(.power) {
+  color: #000;
+}
+
+[data-classic] .sidebar {
+  background: none;
+}

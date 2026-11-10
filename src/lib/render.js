@@ -1,61 +1,93 @@
-// html string renderers for the content-driven parts of the page. pure functions, so the build can
-// bake the defaults into index.html and the browser can re-render when the api says something changed.
-
 import { esc, inline, block, safeUrl } from './markup.js';
 
 const repoUrl = (owner, repo) => `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 
 export function renderBio(bio) {
   return block(bio);
 }
 
+const where = (url) => url.replace(/^(https?:\/\/(www\.)?|mailto:)/, '').replace(/\/$/, '');
+
 export function renderLinks(links = []) {
   return links
     .map((l) => ({ ...l, url: safeUrl(l.url) }))
     .filter((l) => l.url)
-    .map((l) => `<a href="${esc(l.url)}" rel="me">${esc(l.label)}</a>`)
-    .join('<span class="sep" aria-hidden="true">·</span>');
+    .map((l) => `<li><a class="task" href="${esc(l.url)}" rel="me">${icon('ic-link')}<span><b>${esc(l.label)}</b><small>${esc(where(l.url))}</small></span></a></li>`)
+    .join('');
 }
 
 export function renderNow(now = []) {
   return now.map((n) => `<div><dt>${esc(n.label)}</dt><dd>${inline(n.text)}</dd></div>`).join('');
 }
 
-export function renderFeatured(f, { owner }) {
-  if (!f) return '';
-  const src = f.repo ? repoUrl(owner, f.repo) : '';
-  const title = src ? `<a href="${esc(src)}">${esc(f.title)}</a>` : esc(f.title);
-  const chain = f.chain?.length
-    ? `<p class="chain mono" aria-label="${esc(f.chain.join(', then '))}">${f.chain
-        .map((s, i) => (i ? `<span><i>→</i> ${esc(s)}</span>` : `<span>${esc(s)}</span>`))
-        .join('')}</p>`
-    : '';
-  const repoBits = f.repo
-    ? `<p class="meta mono" data-gh-meta="${esc(f.repo)}"></p><ol class="commits mono" data-gh-commits="${esc(f.repo)}" aria-label="latest commits" hidden></ol>`
-    : '';
-  const play = safeUrl(f.play);
-  const actions = [
-    play && `<a class="btn" href="${esc(play)}">${esc(f.playLabel || 'play it in your browser')}</a>`,
-    src && `<a href="${esc(src)}">source</a>`,
-  ].filter(Boolean);
-  return (
-    `<h3 class="project__title">${title}</h3>` +
-    `<div class="project__desc">${block(f.description)}</div>` +
-    chain +
-    repoBits +
-    (actions.length ? `<p class="actions">${actions.join('')}</p>` : '') +
-    (f.fine ? `<p class="fine">${inline(f.fine)}</p>` : '')
-  );
+function items({ featured: f, projects = [] }, owner) {
+  const list = [];
+  if (f) {
+    list.push({
+      id: 'f',
+      icon: 'ic-app',
+      name: f.title,
+      type: 'Featured project',
+      url: f.repo ? repoUrl(owner, f.repo) : safeUrl(f.play) || '',
+      play: safeUrl(f.play) || '',
+      playLabel: f.playLabel || 'play it in your browser',
+      playName: f.title,
+      featured: f,
+    });
+  }
+  projects.forEach((p, i) => list.push({ id: `p${i}`, icon: 'ic-folder', name: p.name, type: p.repo ? 'GitHub repository' : 'Project', url: safeUrl(p.url) || '', project: p }));
+  return list;
 }
 
-export function renderProjects(projects = []) {
-  return projects
-    .map((p) => {
-      const url = safeUrl(p.url);
-      const name = url ? `<a class="name" href="${esc(url)}">${esc(p.name)}</a>` : `<span class="name">${esc(p.name)}</span>`;
-      const desc = p.description ? `<span class="desc">${inline(p.description)}</span>` : '';
-      const meta = p.repo ? `<span class="rmeta mono" data-gh-repo="${esc(p.repo)}"></span>` : '';
-      return `<li>${name}${desc}${meta}</li>`;
+export function renderFiles(content, { owner }) {
+  return items(content, owner)
+    .map(
+      (it, i) =>
+        `<li><button class="file" type="button" data-item="${it.id}" data-url="${esc(it.url)}"` +
+        (it.play ? ` data-play="${esc(it.play)}" data-play-label="${esc(it.playLabel)}" data-play-name="${esc(it.playName)}"` : '') +
+        ` aria-selected="${i === 0}">${icon(it.icon)}<span class="file__name">${esc(it.name)}</span><span class="file__type">${it.type}</span></button></li>`,
+    )
+    .join('');
+}
+
+export function renderPreviews(content, { owner }) {
+  return items(content, owner)
+    .map((it, i) => {
+      const open = `<article data-item="${it.id}"${i === 0 ? ' class="is-shown"' : ''}>`;
+      if (it.featured) {
+        const f = it.featured;
+        const src = f.repo ? repoUrl(owner, f.repo) : '';
+        const chain = f.chain?.length
+          ? `<ol class="chain" aria-label="${esc(f.chain.join(', then '))}">${f.chain.map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ol>`
+          : '';
+        const actions = [
+          it.play && `<a class="btn btn--default" href="${esc(it.play)}" data-browse="${esc(f.title)}">${esc(it.playLabel)}</a>`,
+          src && `<a href="${esc(src)}">source</a>`,
+        ].filter(Boolean);
+        return (
+          open +
+          `<h3>${esc(f.title)}</h3>` +
+          `<div class="project__desc">${block(f.description)}</div>` +
+          chain +
+          (actions.length ? `<p class="actions">${actions.join('')}</p>` : '') +
+          (f.fine ? `<p class="fine">${inline(f.fine)}</p>` : '') +
+          (f.repo
+            ? `<div data-gh-receipt hidden><p class="props" data-gh-meta="${esc(f.repo)}"></p>` +
+              `<ol class="commits" data-gh-commits="${esc(f.repo)}" hidden></ol></div>`
+            : '') +
+          `</article>`
+        );
+      }
+      const p = it.project;
+      return (
+        open +
+        `<h3>${esc(p.name)}</h3>` +
+        (p.description ? `<div class="project__desc"><p>${inline(p.description)}</p></div>` : '') +
+        (it.url ? `<p class="actions"><a class="btn" href="${esc(it.url)}">Open</a></p>` : '') +
+        (p.repo ? `<p class="props" data-gh-repo="${esc(p.repo)}" hidden></p>` : '') +
+        `</article>`
+      );
     })
     .join('');
 }
@@ -82,5 +114,21 @@ export function renderLog(log = [], { timeZone }) {
     (older.length
       ? `<details class="older"><summary>${older.length} older post${older.length === 1 ? '' : 's'}</summary><ol class="log">${older.map(li).join('')}</ol></details>`
       : '')
+  );
+}
+
+export function renderTip(xmr) {
+  if (!xmr) return '';
+  return (
+    `<div class="taskdlg__main">${icon('ic-coin')}<div>` +
+    `<p class="instruction">Buy me a snack with Monero</p>` +
+    `<p>XMR only. Copy the address below, or scan the code with your wallet.</p>` +
+    `<textarea class="xmr__addr" readonly spellcheck="false" aria-label="Monero address">${esc(xmr)}</textarea>` +
+    `<button class="expander" type="button" data-qr aria-expanded="false"><span>Show QR code</span></button>` +
+    `<div class="xmr__qr" hidden></div>` +
+    `</div></div>` +
+    `<div class="taskdlg__buttons"><button class="btn btn--default" type="button" data-copy>Copy address</button>` +
+    `<a class="btn" href="monero:${esc(xmr)}">Open in wallet</a></div>` +
+    `<p class="taskdlg__foot">${icon('ic-info')}<span>After pasting, check the first and last few characters match.</span></p>`
   );
 }

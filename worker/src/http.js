@@ -49,7 +49,6 @@ export class HttpError extends Error {
 
 export const ip = (req) => req.headers.get('CF-Connecting-IP') || 'unknown';
 
-// small random ids for posts and inbox entries
 export function newId() {
   const b = crypto.getRandomValues(new Uint8Array(6));
   return Date.now().toString(36) + [...b].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 6);

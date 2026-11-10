@@ -1,28 +1,21 @@
-// what the page says. these defaults are baked into the html at build time, and the admin panel
-// (or the telegram bot) can override any of it at runtime through the worker api.
-// shared by the site, the admin panel and the worker, so no DOM in here.
-
 import { safeUrl } from './markup.js';
 
 export const DEFAULT_CONTENT = {
-  bio:
-    'reverse engineer, mostly of games. i like taking software apart until it makes sense, then getting it to run somewhere it was never meant to.\n\n' +
-    'right now that means *the binding of isaac*: lifted out of its windows exe and recompiled to webassembly, so it runs in a browser tab.',
+  bio: 'i decompile games.\n\ncurrently *the binding of isaac*. it runs in a browser tab now.',
   links: [
     { label: 'github', url: 'https://github.com/chiikabu' },
     { label: 'x', url: 'https://x.com/chiikabu' },
     { label: 'telegram', url: 'https://t.me/shisa' },
   ],
   now: [
-    { label: 'building', text: '[the browsing of isaac](https://github.com/chiikabu/the-browsing-of-isaac)' },
-    { label: 'on the side', text: 'hypixel skyblock tooling' },
+    { label: 'decompiling', text: '[the binding of isaac](https://github.com/chiikabu/the-browsing-of-isaac)' },
   ],
   featured: {
     repo: 'the-browsing-of-isaac',
     title: 'the browsing of isaac',
     description:
-      '*the binding of isaac: repentance*, running in the browser. the windows exe is lifted through ghidra into c, then compiled to webassembly with emscripten.\n\n' +
-      "there's no emulator or interpreter: it's the original game code, bugs included, with a thin host layer standing in for win32, opengl, openal and the c runtime.",
+      '*the binding of isaac: repentance* in a browser tab. the windows exe goes through ghidra into c, and emscripten builds that to webassembly.\n\n' +
+      "no emulator. it's the game's own code on a small host layer for win32, opengl and openal.",
     chain: ['isaac.exe', 'ghidra p-code', 'c', 'emscripten', 'wasm'],
     play: 'https://tboi.online',
     playLabel: 'play it in your browser',
@@ -42,10 +35,11 @@ export const DEFAULT_CONTENT = {
       description: 'the chunked, portable payload the browsing of isaac streams its data from.',
     },
   ],
-  sections: { now: true, projects: true, elsewhere: true, log: true, activity: true, hi: true },
+  xmr: '865vVS33d9DSh9QgK369i8LvYzbnKMw5MLPzNhJp8pmBcd5xWY8F1pBczFsXFnFks26SdCMQF9uyd4ZqyWwvFQ2rJfiZH8B',
+  sections: { now: true, projects: true, elsewhere: true, log: true, activity: true, hi: true, tip: true },
 };
 
-export const DEFAULT_LOG = [{ id: 'hello', at: '2026-10-07T23:50:00.000Z', text: 'new site. say hi at the bottom if you like it.' }];
+export const DEFAULT_LOG = [{ id: 'hello', at: '2026-10-07T23:50:00.000Z', text: 'new site. say hi if you like it.' }];
 
 export const SECTION_NAMES = {
   now: 'now',
@@ -54,6 +48,7 @@ export const SECTION_NAMES = {
   log: 'log',
   activity: 'github activity',
   hi: 'say hi',
+  tip: 'tip jar (xmr)',
 };
 
 export const LIMITS = { bio: 1200, log: 500, status: 140, logKeep: 100 };
@@ -62,7 +57,6 @@ const str = (v, max) => String(v ?? '').replace(/\r/g, '').trim().slice(0, max);
 const slug = (v) => str(v, 100).replace(/[^\w.-]/g, '');
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 
-// whatever comes in (admin panel, a restored backup), only known fields with sane sizes go out
 export function sanitizeContent(input) {
   const c = input && typeof input === 'object' ? input : {};
   const out = {};
@@ -99,6 +93,7 @@ export function sanitizeContent(input) {
         description: str(p?.description, 300),
       }))
       .filter((p) => p.name);
+  if ('xmr' in c) out.xmr = str(c.xmr, 120).replace(/[^1-9A-HJ-NP-Za-km-z]/g, '');
   if ('sections' in c && c.sections && typeof c.sections === 'object') {
     out.sections = {};
     for (const k of Object.keys(SECTION_NAMES)) if (k in c.sections) out.sections[k] = !!c.sections[k];
@@ -106,7 +101,6 @@ export function sanitizeContent(input) {
   return out;
 }
 
-// saved content only has what was changed; fill the rest from the defaults
 export function mergeContent(saved) {
   const s = sanitizeContent(saved);
   return {

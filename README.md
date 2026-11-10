@@ -1,14 +1,36 @@
 # chiikabu.moe
 
-my page. dark by default, light mode behind the toggle (it remembers).
+my page, done up as a windows vista desktop: glass windows you can drag, resize, minimize and maximize, a taskbar with a start menu, and a sidebar of gadgets. the first visit of a session starts on the welcome screen.
 
-- **now / log / status**: short things that change often. edit them in the admin panel or straight from telegram, and every open tab picks them up within about 30 seconds, no reload
-- **projects**: a featured project with live stars, languages and latest commits, a few more projects, and *elsewhere*: pull requests i got merged into other people's repos
-- **activity**: a year of contributions as dots, plus recent public github events
-- **say hi**: visitors can write a note or draw a doodle; it lands in my telegram and the admin inbox
-- **clock**: my time in pacific. hover it to see how far ahead/behind you are
+- **welcome center**: who i am, my clock (pacific time, and how far ahead/behind you are), and shortcuts to everything else
+- **projects**: an explorer window. the featured project and a few more as files, with a preview pane (write-up, live stars, languages, latest commits) and a details pane. *elsewhere* is a second folder: pull requests i got merged into other people's repos
+- **the game**: "play it in your browser" opens it in a browser window on the desktop (an iframe), so nobody has to leave the page. closing the window stops it
+- **log.txt**: notepad. short posts that change often
+- **task manager**: a year of github contributions as performance graphs, recent public events on the activity tab, and an applications tab that lists the open windows and can switch to them or end them
+- **say hi**: a new-message window. visitors can write a note and attach a drawing; it lands in my telegram and the admin inbox
+- **paint**: the sixteen tools, an options box per tool, the 28-colour box (right-click sets the background colour, double-click mixes a new one), selections you can move, cut, copy and paste, undo/redo, zoom with a grid, a resizable canvas, save as png, and file > send to attach the picture to a note
+- **the rest of the desktop**: working menu bars, a run box (`notepad`, `mspaint`, `taskmgr`…), flip 3d, right-click menus on the desktop, icons, title bars and taskbar buttons, draggable and deletable desktop icons, closable gadgets, tray pop-ups for the clock, volume and network, and lock / sleep / log off / restart / shut down in the start menu
+- **more programs** (start menu > all programs, or the run box): calculator, a command prompt (`help` lists what it knows), mines, and a recycle bin that deleted desktop icons go to
+- **tip jar**: a monero address with a copy button and a qr code. hidden until an address is set
+- **sidebar**: analog clock and calendar on my time, a notes gadget with the *now* list, and my picture
+- **status**: pops up as a balloon from the tray
+- **window color**: personalize, in the start menu. tints the glass, per browser
 
-[anime.js](https://animejs.com) v4 handles the motion (the fade-in, the theme icon morph, the dots, things sliding in when they update), [perfect-freehand](https://github.com/steveruizok/perfect-freehand) the doodle pad.
+now, the log and the status can be edited in the admin panel or straight from telegram, and every open tab picks the changes up within about 30 seconds, no reload.
+
+on a phone, or anything without a mouse, the windows stack in one column instead of floating.
+
+[anime.js](https://animejs.com) v4 handles the window motion (opening, closing, shrinking into the taskbar and back, maximizing) and things sliding in when they update; hover fades and the welcome screen are plain css. [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) draws the tip jar's qr code (loaded only when someone asks for it). everything else is hand-rolled.
+
+## easter eggs
+
+- the konami code (↑ ↑ ↓ ↓ ← → ← → b a) switches to windows classic, and back
+- `bsod` in the run box or the command prompt
+- poke my picture in the welcome center a few times
+- the recycle bin is never quite empty
+- the command prompt has opinions: try `sudo`, `ls`, `rm`, `vim`, `matrix`, `kabu`, and `dir /a`
+- leave the desktop alone for three minutes and a screen saver starts (`scrnsave` starts it now)
+- dividing by zero in the calculator
 
 ## running it
 
@@ -35,10 +57,12 @@ the site works without the worker too: it shows the default content baked in at 
 
 ## changing stuff
 
-- **default words** (bio, now, projects, the first log post) are in `src/lib/content.js`. they get baked into the html at build time. once the worker is up, anything you change in `/admin` overrides them
+- **default words** (bio, now, projects, the first log post, the monero address) are in `src/lib/content.js`. they get baked into the html at build time. once the worker is up, anything you change in `/admin` overrides them
 - **usernames, timezone, avatar** are in `src/config.js`
-- **looks** are in `src/style.css`. both themes' colors are at the top
-- **japanese text**: the page ships a tiny cut of the Yomogi font with only the characters it uses. after changing japanese text, re-cut it (instructions at the top of `scripts/subset-jp-font.py`)
+- **looks** are in `src/styles/`, one file per part of the screen. `base.css` has the wallpaper, the glass window frame and the standard controls, and is shared with the admin panel; `apps/` has one file per program. the icons are in `src/desktop/icons.svg`
+- **windows**: each one is a `<section class="window">` in `index.html`. `data-x`/`data-y` say where it starts (0 to 1 across the free space), `data-start="closed"` keeps it shut until it's opened, `data-start="hidden"` keeps it shut on phones too
+- **code**: `src/desktop/` is the desktop itself (window manager, taskbar, start menu, tray, sidebar, menus, dialogs, easter eggs), `src/apps/` is one file per program (paint is a folder), `src/content/` loads and renders the live content, `src/lib/` is shared with the worker. `src/main.js` wires them together
+- `{{name}}` in `index.html` is filled in at build time by `vite.config.js`: the default content and the icon sprite
 - text in the bio, now rows, projects and log understands `*italic*`, `` `code` `` and `[label](https://link)`. everything else is escaped
 
 ## deploying the site (github pages)
@@ -83,7 +107,7 @@ optional secrets:
 
 `https://chiikabu.moe/admin/`. press "send me a code", the bot sends you a 6-digit code (or a link that logs you straight in). sessions last 14 days.
 
-in there: status, log posts, the inbox (notes and doodles people sent), and the whole page: bio, links, the now list, the featured project, more projects, which sections show, plus backup/restore. ctrl/cmd+s saves.
+in there: status, log posts, the inbox (notes and doodles people sent), and the whole page: bio, links, the monero address, the now list, the featured project, more projects, which sections show, plus backup/restore. ctrl/cmd+s saves.
 
 ### telegram commands
 
@@ -106,4 +130,4 @@ notes: one per minute per ip, `MAX_PER_DAY` (100) a day in total, only from `ALL
 
 ## credits
 
-fonts: Zen Maru Gothic, IBM Plex Mono and a tiny cut of Yomogi for the japanese (all SIL Open Font License, via fontsource / google fonts; Yomogi's license is in `src/fonts/`). profile picture and favicon come straight from github.
+no web fonts: it uses segoe ui where the system has it and falls back to tahoma or the system font. the icons and wallpaper are drawn for this page, nothing is taken from windows itself. profile picture and favicon come straight from github.

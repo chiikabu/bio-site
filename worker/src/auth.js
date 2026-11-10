@@ -1,11 +1,8 @@
-// admin sessions: a signed token (hmac-sha256 over the expiry), no session storage needed.
-// you get one by typing the code the bot sends you, or with ADMIN_PASSWORD if you set one.
-
 import { HttpError } from './http.js';
 
 const enc = new TextEncoder();
 const SESSION_DAYS = 14;
-const CODE_TTL = 5 * 60; // seconds
+const CODE_TTL = 5 * 60;
 const CODE_TRIES = 5;
 
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -60,8 +57,6 @@ export async function requireAdmin(env, req) {
   if (!(await verifyToken(env, req))) throw new HttpError(401, 'log in again');
 }
 
-// ---- one-time codes over telegram ----
-
 export async function createCode(env) {
   if (await env.KV.get('code-cooldown')) throw new HttpError(429, 'wait a minute before asking for another code');
   const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
@@ -87,8 +82,6 @@ export async function checkCode(env, code) {
   else await env.KV.put('login-code', JSON.stringify(saved), { expirationTtl: 60 + Math.max(0, Math.ceil((saved.exp - Date.now()) / 1000)) });
   return false;
 }
-
-// ---- optional password ----
 
 export async function checkPassword(env, ipAddr, password) {
   if (!env.ADMIN_PASSWORD) return false;

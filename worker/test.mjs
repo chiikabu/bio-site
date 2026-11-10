@@ -1,4 +1,3 @@
-// run with: node worker/test.mjs   (no network: kv, telegram and github are all faked)
 import assert from 'node:assert/strict';
 import worker from './src/index.js';
 
@@ -24,7 +23,6 @@ const env = {
 };
 const ctx = { waitUntil: (p) => p };
 
-// fake telegram + github
 const sent = [];
 let githubCalls = 0;
 globalThis.fetch = async (url, init = {}) => {
@@ -72,7 +70,6 @@ const ok = async (res, status = 200) => {
   return res.status === 204 ? null : res.headers.get('content-type')?.includes('json') ? res.json() : res;
 };
 
-// ---- public ----
 let r = await call('/note', { method: 'OPTIONS', headers: site });
 assert.equal(r.status, 204);
 assert.equal(r.headers.get('access-control-allow-origin'), 'https://chiikabu.moe');
@@ -82,7 +79,6 @@ let state = await ok(await call('/state'));
 assert.deepEqual([state.rev, state.content, state.log, state.status], ['0', null, null, null]);
 await ok(await call('/state?rev=0'), 204);
 
-// notes
 await ok(await call('/note', { method: 'POST', body: { message: 'hi', website: '' }, headers: { Origin: 'https://evil.example' } }), 403);
 await ok(await call('/note', { method: 'POST', body: { message: 'hello there', from: '@friend' }, headers: { ...site, 'CF-Connecting-IP': '1.1.1.1' } }));
 assert.equal(sent.at(-1).method, 'sendMessage');
@@ -98,9 +94,8 @@ assert.ok(sent.at(-1).body.photo instanceof Blob);
 await ok(await call('/note', { method: 'POST', body: { doodle: 'data:image/png;base64,' + btoa('GIF89a..') }, headers: fresh() }), 400);
 await ok(await call('/note', { method: 'POST', body: { message: 'three' }, headers: fresh() }));
 await ok(await call('/note', { method: 'POST', body: { message: 'four' }, headers: fresh() }));
-await ok(await call('/note', { method: 'POST', body: { message: 'five' }, headers: fresh() }), 429); // MAX_PER_DAY = 4
+await ok(await call('/note', { method: 'POST', body: { message: 'five' }, headers: fresh() }), 429);
 
-// ---- admin auth ----
 assert.deepEqual(await ok(await call('/admin/methods', { headers: site })), { telegram: true, password: true });
 await ok(await call('/admin/methods', { headers: { Origin: 'https://evil.example' } }), 403);
 await ok(await call('/admin/state', { headers: site }), 401);
@@ -108,10 +103,10 @@ await ok(await call('/admin/state', { headers: site }), 401);
 await ok(await call('/admin/code', { method: 'POST', headers: site }));
 const code = sent.at(-1).body.text.match(/code: (\d{6})/)[1];
 assert.match(sent.at(-1).body.text, new RegExp(`https://chiikabu.moe/admin/#code=${code}`));
-await ok(await call('/admin/code', { method: 'POST', headers: site }), 429); // one per minute
+await ok(await call('/admin/code', { method: 'POST', headers: site }), 429);
 await ok(await call('/admin/login', { method: 'POST', body: { code: '000000' === code ? '111111' : '000000' }, headers: site }), 401);
 const { token } = await ok(await call('/admin/login', { method: 'POST', body: { code }, headers: site }));
-await ok(await call('/admin/login', { method: 'POST', body: { code }, headers: site }), 401); // codes work once
+await ok(await call('/admin/login', { method: 'POST', body: { code }, headers: site }), 401);
 
 await ok(await call('/admin/login', { method: 'POST', body: { password: 'nope' }, headers: fresh() }), 401);
 assert.ok((await ok(await call('/admin/login', { method: 'POST', body: { password: 'hunter2hunter2' }, headers: fresh() }))).token);
@@ -125,7 +120,6 @@ const forged = btoa(JSON.stringify({ exp: Date.now() + 1e12 })).replace(/=+$/, '
 await ok(await call('/admin/state', { headers: { ...site, Authorization: `Bearer ${forged}.${sig}` } }), 401);
 await ok(await call('/admin/state', { headers: { ...site, Authorization: `Bearer ${payload}.${sig.slice(0, -2)}xx` } }), 401);
 
-// ---- admin data ----
 let a = await ok(await call('/admin/state', { headers: auth }));
 assert.equal(a.inbox.length, 4);
 assert.deepEqual(a.inbox.map((e) => e.doodle), [false, false, true, false]);
@@ -149,7 +143,7 @@ assert.equal(state.content.bio, 'new bio');
 
 const { post } = await ok(await call('/admin/log', { method: 'POST', headers: auth, body: { text: 'first real post' } }));
 state = await ok(await call('/state'));
-assert.deepEqual(state.log.map((p) => p.text), ['first real post', 'new site. say hi at the bottom if you like it.']);
+assert.deepEqual(state.log.map((p) => p.text), ['first real post', 'new site. say hi if you like it.']);
 await ok(await call(`/admin/log/${post.id}`, { method: 'DELETE', headers: auth }));
 assert.equal((await ok(await call('/state'))).log.length, 1);
 await ok(await call('/admin/log', { method: 'POST', headers: auth, body: { text: '   ' } }), 400);
@@ -163,7 +157,6 @@ await ok(await call(`/admin/inbox/${doodleId}`, { method: 'DELETE', headers: aut
 assert.equal(kv.has(`doodle:${doodleId}`), false);
 assert.equal((await ok(await call('/admin/state', { headers: auth }))).inbox.length, 3);
 
-// ---- telegram ----
 const upd = (text, chat = 42) => ({ message: { text, chat: { id: chat }, from: { id: chat } } });
 const hook = { 'X-Telegram-Bot-Api-Secret-Token': env.SECRET };
 const say = async (text, chat) => {
@@ -184,11 +177,11 @@ assert.equal((await ok(await call('/state'))).status, null);
 await say('/post from telegram');
 assert.equal((await ok(await call('/state'))).log[0].text, 'from telegram');
 assert.match(await say('/unpost'), /removed/);
-assert.equal((await ok(await call('/state'))).log[0].text, 'new site. say hi at the bottom if you like it.');
+assert.equal((await ok(await call('/state'))).log[0].text, 'new site. say hi if you like it.');
 
 assert.match(await say('/now playing: balatro'), /now: playing: balatro/);
 let content = (await ok(await call('/state'))).content;
-assert.equal(content.bio, 'new bio'); // the rest of the saved content survives
+assert.equal(content.bio, 'new bio');
 assert.deepEqual(content.now.at(-1), { label: 'playing', text: 'balatro' });
 assert.match(await say('/now playing: something else'), /something else/);
 assert.match(await say('/now'), /playing: something else/);
@@ -199,7 +192,6 @@ kv.delete('code-cooldown');
 await say('/login');
 assert.match(sent.at(-1).body.text, /admin login code: \d{6}/);
 
-// ---- setup + github ----
 await ok(await call('/setup?key=wrong'), 401);
 await ok(await call(`/setup?key=${env.SECRET}`));
 assert.equal(sent.at(-1).method, 'setWebhook');

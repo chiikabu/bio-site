@@ -1,0 +1,245 @@
+.taskmgr {
+  background: var(--face);
+}
+
+.tabs {
+  display: flex;
+  flex: none;
+  gap: 0;
+  padding: 7px 8px 0;
+}
+
+.tabs button {
+  position: relative;
+  top: 1px;
+  margin-right: -1px;
+  padding: 2px 9px 3px;
+  border: 1px solid #898c95;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(#f2f2f2, #ebebeb 49%, #dddddd 50%, #cfcfcf);
+  color: #000;
+  font: 12px var(--ui);
+  cursor: default;
+}
+
+.tabs button:hover {
+  border-color: #3c7fb1;
+  background: linear-gradient(#eaf6fd, #d9f0fc 49%, #bee6fd 50%, #a7d9f5);
+  z-index: 1;
+}
+
+.tabs button[aria-selected='true'] {
+  top: 1px;
+  z-index: 2;
+  margin-top: -2px;
+  padding-bottom: 5px;
+  border-color: #898c95;
+  background: #fff;
+}
+
+.tabpanel {
+  flex: 1;
+  min-height: 0;
+  margin: 0 8px 8px;
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid #898c95;
+  background: #fff;
+}
+
+.perf {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px 10px;
+}
+
+.gauge,
+.graph {
+  height: 86px;
+  border: 1px solid #828790;
+  background: #000;
+}
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 0 3px;
+}
+
+.gauge__bar {
+  flex: 1;
+  width: 38px;
+  background: linear-gradient(to top, #00ff00 var(--v, 0%), #005000 var(--v, 0%));
+  -webkit-mask:
+    repeating-linear-gradient(to bottom, #000 0 2px, transparent 2px 3px),
+    linear-gradient(to right, #000 0 46%, transparent 46% 54%, #000 54%);
+  -webkit-mask-composite: source-in;
+  mask:
+    repeating-linear-gradient(to bottom, #000 0 2px, transparent 2px 3px),
+    linear-gradient(to right, #000 0 46%, transparent 46% 54%, #000 54%);
+  mask-composite: intersect;
+}
+
+.gauge__num {
+  font-size: 12px;
+  line-height: 1.2;
+  color: #00ff00;
+}
+
+.graph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.graph__grid {
+  fill: none;
+  stroke: #008040;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.graph__line {
+  fill: none;
+  stroke: #00ff00;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.stats dl {
+  margin: 0;
+}
+
+.stats dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stats dd {
+  margin: 0;
+}
+
+.feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+.feed li[data-k]:hover {
+  border-color: #b8d6fb;
+  background: linear-gradient(#f7fbfe, #ebf3fd);
+}
+
+.feed time,
+.feed .times,
+.feed .msg {
+  color: #6d6d6d;
+}
+
+.feed .msg {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+#tracker-hover {
+  color: #444;
+}
+
+.tm-apps:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listview {
+  flex: 1;
+  min-height: 160px;
+  overflow: auto;
+  border: 1px solid #828790;
+  background: #fff;
+}
+
+.listview__head,
+.listview__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  align-items: center;
+  width: 100%;
+}
+
+.listview__head {
+  border-bottom: 1px solid #e5e5e5;
+  background: linear-gradient(#fff, #f3f3f3);
+}
+
+.listview__head span {
+  padding: 3px 7px 4px;
+  border-right: 1px solid #e5e5e5;
+}
+
+.listview__row {
+  grid-template-columns: 16px minmax(0, 1fr) 78px;
+  gap: 6px;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  font: 12px var(--ui);
+  text-align: left;
+  cursor: default;
+}
+
+.listview__row svg {
+  width: 16px;
+  height: 16px;
+}
+
+.listview__row span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.listview__row:hover {
+  border-color: #b8d6fb;
+  background: #eef5fe;
+}
+
+.listview__row[aria-selected='true'] {
+  border-color: #7da2ce;
+  background: linear-gradient(#dcebfc, #c1dbfc);
+}
+
+.tm-buttons {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

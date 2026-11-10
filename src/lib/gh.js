@@ -1,5 +1,3 @@
-// shared by the browser, the worker and scripts/snapshot-github.mjs, so no DOM in here
-
 export const API = 'https://api.github.com';
 
 export function normUser(u) {
@@ -44,7 +42,6 @@ export function normCommits(list) {
 
 const short = (full, owner) => (full && owner && full.startsWith(owner + '/') ? full.slice(owner.length + 1) : full);
 
-// turn the public events feed into short diary lines. consecutive pushes to one repo get merged
 export function normEvents(list, owner) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -107,7 +104,6 @@ export function normEvents(list, owner) {
   return out;
 }
 
-// contribution calendar from graphql (snapshot) -> flat list of days
 export function normCalendarGraphQL(cal) {
   if (!cal?.weeks) return null;
   const levels = {
@@ -124,14 +120,12 @@ export function normCalendarGraphQL(cal) {
   return { total: cal.totalContributions, days };
 }
 
-// same thing from github-contributions-api.jogruber.de (used live in the browser as a fallback)
 export function normCalendarJogruber(json) {
   if (!json?.contributions) return null;
   const total = json.total?.lastYear ?? json.contributions.reduce((a, d) => a + d.count, 0);
   return { total, days: json.contributions.map((d) => ({ date: d.date, count: d.count, level: d.level })) };
 }
 
-// merged pull requests in other people's repos (the search api), newest first
 export function normPRs(json) {
   if (!Array.isArray(json?.items)) return [];
   return json.items
@@ -172,9 +166,6 @@ async function fetchCalendar(owner, { token, fetch: f, headers }) {
   return normCalendarJogruber(await res.json());
 }
 
-// everything the page shows from github, in one go. used by the worker (with a token, cached for
-// everyone), the ci snapshot, and the browser when there's no worker. returns null if github is down.
-// pieces that fail keep their value from `prev`.
 export async function collectGitHub({ owner, featured, token, fetch: f = globalThis.fetch, prev = null, userAgent }) {
   const headers = {
     Accept: 'application/vnd.github+json',

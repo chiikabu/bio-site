@@ -1,0 +1,213 @@
+.sidebar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+  gap: 16px 10px;
+  justify-items: center;
+  align-items: start;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 16px 10px;
+  border-radius: 8px;
+  background: rgba(0, 12, 24, 0.38);
+}
+
+.wm .sidebar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 152px;
+  margin: 0;
+  padding: 16px 0 10px;
+  overflow: hidden;
+  border-radius: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.26) 30%, rgba(0, 10, 22, 0.56));
+}
+
+.gadget {
+  position: relative;
+  flex: none;
+}
+
+.gadget--clock svg {
+  display: block;
+  width: 130px;
+  height: 130px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.clock__ticks {
+  stroke: #e6eaee;
+  stroke-linecap: round;
+}
+
+.clock__zone {
+  font: 9px var(--ui);
+  letter-spacing: 0.12em;
+  fill: #aab4bf;
+}
+
+.clock__hand {
+  transform-origin: 65px 65px;
+  fill: none;
+  stroke: #f2f4f6;
+  stroke-linecap: round;
+}
+
+.clock__hand--h {
+  stroke-width: 4;
+}
+
+.clock__hand--m {
+  stroke-width: 2.6;
+}
+
+.clock__hand--s {
+  stroke: #ff6a2b;
+  stroke-width: 1;
+}
+
+.gadget--cal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 118px;
+  padding: 9px 0 10px;
+  border: 1px solid #8a3c06;
+  border-radius: 7px;
+  background: linear-gradient(#ffbb4d, #f48718 52%, #db620c);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.65),
+    0 4px 9px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  line-height: 1.1;
+  text-shadow: 0 1px 1px rgba(120, 40, 0, 0.7);
+}
+
+.gadget--notes {
+  width: 130px;
+  padding: 8px 10px 12px;
+  border: 1px solid #b3a22a;
+  background: linear-gradient(#fffaab, #f5e564);
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.5);
+  color: #3a3100;
+  font: 12px/1.35 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+}
+
+.gadget--notes h2 {
+  margin: 0 0 5px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(120, 104, 0, 0.35);
+  font: inherit;
+  font-weight: 700;
+}
+
+.now {
+  margin: 0;
+}
+
+.now dt {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.now dd {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.now a {
+  color: #1c4c8f;
+  text-decoration: underline;
+}
+
+.gadget--photo {
+  padding: 4px;
+  border: 1px solid #50565c;
+  background: linear-gradient(#fff, #dfe4e9);
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.5);
+  line-height: 0;
+}
+
+.gadget--photo img {
+  display: block;
+  width: 120px;
+  height: 120px;
+  border: 1px solid #50565c;
+  object-fit: cover;
+}
+
+.sidebar__top {
+  display: none;
+}
+
+.wm .sidebar__top {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 5px;
+  margin: -10px 8px -6px 0;
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.gadget.is-closed,
+.sidebar.is-closed {
+  display: none;
+}
+
+.gadget__close {
+  position: absolute;
+  top: 0;
+  right: -15px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  padding: 0 0 1px;
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  border-radius: 3px;
+  background: linear-gradient(#59636d, #1f262d);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font: 11px/1 var(--ui);
+  opacity: 0;
+  cursor: default;
+  transition: opacity 0.15s;
+}
+
+.gadget:hover .gadget__close,
+.gadget__close:focus-visible {
+  opacity: 1;
+}
+
+.gadget__close:hover {
+  background: linear-gradient(#e98670, #b7361f);
+}
+
+html:not(.wm) .gadget__close {
+  right: 0;
+}
+
+.sidebar__top button {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  padding: 0 0 1px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font: 12px/1 var(--ui);
+  cursor: default;
+}
+
+.sidebar__top button:hover {
+  background: rgba(120, 190, 240, 0.5);
+}

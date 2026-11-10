@@ -1,4 +1,3 @@
-// the telegram side: sending things to you, and the commands you can send back
 import { DEFAULT_LOG, mergeContent } from '../../src/lib/content.js';
 import { plain } from '../../src/lib/markup.js';
 import { createCode } from './auth.js';
@@ -43,7 +42,6 @@ async function nowCommand(env, arg) {
   if (!arg) {
     return content.now.length ? content.now.map((n) => `${n.label}: ${plain(n.text)}`).join('\n') : 'the now list is empty';
   }
-  // "label: text" or "label text" (one-word label)
   const colon = arg.indexOf(':');
   const [label, text] = colon > 0 ? [arg.slice(0, colon), arg.slice(colon + 1)] : [arg.split(/\s+/)[0], arg.split(/\s+/).slice(1).join(' ')];
   const key = label.trim().toLowerCase();
@@ -67,7 +65,6 @@ export async function handleUpdate(env, update) {
   const allowed = (env.TELEGRAM_USER || 'shisa').toLowerCase().replace(/^@/, '');
   const sender = (msg.from?.username || '').toLowerCase().replace(/^@/, '');
 
-  // Strict authorization: only @shisa can message the bot
   if (sender && sender !== allowed) {
     return;
   }
@@ -79,13 +76,11 @@ export async function handleUpdate(env, update) {
   const command = cmd.toLowerCase().replace(/@.*$/, '');
   const arg = text.slice(cmd.length).trim();
 
-  // If sender has no username and isn't owner, only allow /start or /id if permitted
   if (!sender && String(msg.from?.id) !== String(env.OWNER_CHAT_ID)) {
     if (command === '/start' || command === '/id') return reply(`hi! your chat id is ${chat}`);
     return;
   }
 
-  // Auto-bind owner chat id for @shisa if not set
   if (sender === allowed && (!env.OWNER_CHAT_ID || String(env.OWNER_CHAT_ID) === '0')) {
     env.OWNER_CHAT_ID = chat;
     if (env.KV?.put) await env.KV.put('owner_chat_id', chat);

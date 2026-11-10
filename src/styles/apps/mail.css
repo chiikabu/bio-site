@@ -1,0 +1,103 @@
+.mail {
+  background: var(--face);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 3px 6px;
+  border-bottom: 1px solid #a9b9cd;
+  background: linear-gradient(#fdfeff, #e9f1fa 49%, #dce7f4 50%, #e4edf8);
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  padding: 0 9px 1px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: #000;
+  font: 12px var(--ui);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.tool:hover {
+  border-color: #aecff7;
+  background: linear-gradient(#f8fbfe, #e2eefb 49%, #cfe2f8 50%, #dcebfb);
+}
+
+.tool:active {
+  border-color: #84acdd;
+  background: linear-gradient(#c9ddf5, #dbe9f9);
+  box-shadow: inset 0 1px 2px rgba(0, 40, 90, 0.25);
+}
+
+.tool[disabled] {
+  opacity: 0.55;
+}
+
+.plane {
+  width: 16px;
+  height: 16px;
+  fill: #dcebfb;
+  stroke: #1c4c8f;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+.mail__fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 8px;
+  padding: 8px 8px 6px;
+}
+
+.mail__label {
+  color: #444;
+}
+
+.mail__to {
+  padding: 3px 5px;
+  border-bottom: 1px solid #c9d3df;
+}
+
+.mail__pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 8px 8px;
+}
+
+.mail textarea {
+  flex: 1;
+  min-height: 150px;
+  resize: none;
+  font-size: 13px;
+}
+
+.tool__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.mail__attach {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mail__attach img {
+  border: 1px solid #abadb3;
+  background: #fff;
+  image-rendering: pixelated;
+}

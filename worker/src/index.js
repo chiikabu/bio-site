@@ -1,25 +1,3 @@
-// the api behind chiikabu.moe (a cloudflare worker)
-//
-// public
-//   GET  /state?rev=        content, log and status for the page. 204 if rev hasn't changed
-//   GET  /github            github data, fetched with the worker's token and cached for everyone
-//   POST /note              a visitor's note or doodle -> your telegram (+ the admin inbox)
-//   POST /telegram          the bot's webhook (commands: /help)
-//   GET  /setup?key=SECRET  points the bot's webhook here (run once)
-//
-// admin (Authorization: Bearer <token>)
-//   GET  /admin/methods     which ways of logging in are set up
-//   POST /admin/code        the bot sends you a one-time login code
-//   POST /admin/login       { code } or { password } -> { token }
-//   GET  /admin/state       everything, including the inbox
-//   PUT  /admin/content     save the page content
-//   POST/DELETE /admin/status, POST /admin/log, DELETE /admin/log/:id
-//   GET  /admin/doodle/:id, DELETE /admin/inbox/:id
-//
-// secrets: SECRET (required), BOT_TOKEN, OWNER_CHAT_ID, ADMIN_PASSWORD, GITHUB_TOKEN
-// vars: ALLOWED_ORIGINS, SITE_URL, GITHUB_USER, FEATURED_REPO, MAX_PER_DAY
-// kv binding: KV
-
 import { DEFAULT_LOG } from '../../src/lib/content.js';
 import { corsFor, isAllowed, json, readJSON, HttpError, ip } from './http.js';
 import { issueToken, requireAdmin, checkCode, checkPassword } from './auth.js';
@@ -29,8 +7,8 @@ import { getGitHub } from './github.js';
 
 const MAX_MESSAGE = 1000;
 const MAX_FROM = 60;
-const MAX_DOODLE = 1_400_000; // characters of base64, roughly 1mb of png
-const COOLDOWN = 60; // seconds between notes from one ip (the smallest ttl kv allows)
+const MAX_DOODLE = 1_400_000;
+const COOLDOWN = 60;
 
 export default {
   async fetch(req, env, ctx) {
@@ -81,7 +59,6 @@ async function route(req, env, ctx, url) {
 async function admin(req, env, url) {
   const path = url.pathname.slice('/admin'.length);
   const m = req.method;
-  // the admin panel only ever runs on your own site
   if (!isAllowed(req, env)) throw new HttpError(403, 'nope');
 
   if (path === '/methods' && m === 'GET') return json({ telegram: botReady(env), password: !!env.ADMIN_PASSWORD });
@@ -127,10 +104,9 @@ async function admin(req, env, url) {
 }
 
 async function postNote(req, env) {
-  // browsers always send Origin on a cross-site POST. this keeps other sites from using it
   if (!isAllowed(req, env)) throw new HttpError(403, 'nope');
   const body = await readJSON(req);
-  if (body.website) return json({ ok: true }); // honeypot: pretend it worked
+  if (body.website) return json({ ok: true });
 
   const message = String(body.message || '').trim().slice(0, MAX_MESSAGE);
   const from = String(body.from || '').trim().slice(0, MAX_FROM);

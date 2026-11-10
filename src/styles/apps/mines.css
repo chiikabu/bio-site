@@ -1,0 +1,129 @@
+.mines {
+  background: var(--face);
+}
+
+.mines__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 9px 0;
+}
+
+.mines__bar output {
+  min-width: 42px;
+  padding: 1px 4px 2px;
+  border: 1px solid;
+  border-color: #6d6d6d #fff #fff #6d6d6d;
+  background: #101820;
+  color: #6ff07a;
+  font: 16px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.mines__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 22px);
+  gap: 1px;
+  width: max-content;
+  margin: 8px 9px 10px;
+  padding: 1px;
+  border: 1px solid #6f7f93;
+  background: #8fa3bd;
+}
+
+.mines__cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid;
+  border-color: #dfeeff #5f86c2 #5f86c2 #dfeeff;
+  background: linear-gradient(135deg, #b9d4f6, #7fa9e6);
+  font: 700 13px/1 var(--ui);
+  cursor: default;
+}
+
+.mines__cell:not(.is-open):hover {
+  background: linear-gradient(135deg, #d3e6fd, #9bbff2);
+}
+
+.mines__cell.is-open {
+  border-color: #c9d3df;
+  background: #eef2f7;
+}
+
+.mines__cell[data-nearby='1'] {
+  color: #2440c8;
+}
+.mines__cell[data-nearby='2'] {
+  color: #1d7d2a;
+}
+.mines__cell[data-nearby='3'] {
+  color: #c0271a;
+}
+.mines__cell[data-nearby='4'] {
+  color: #1b2a80;
+}
+.mines__cell[data-nearby='5'] {
+  color: #7a1c12;
+}
+.mines__cell[data-nearby='6'] {
+  color: #17787a;
+}
+.mines__cell[data-nearby='7'] {
+  color: #222;
+}
+.mines__cell[data-nearby='8'] {
+  color: #6d6d6d;
+}
+
+.mines__cell.is-flagged::before,
+.mines__cell.is-wrong::before {
+  content: '';
+  width: 0;
+  height: 0;
+  margin: 0 0 4px 5px;
+  border: 4px solid transparent;
+  border-left: 8px solid #d8301c;
+}
+
+.mines__cell.is-flagged::after,
+.mines__cell.is-wrong::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  width: 2px;
+  height: 14px;
+  background: #2b2b2b;
+}
+
+.mines__cell.is-wrong {
+  background: #f4c9c3;
+}
+
+.mines__cell.is-mine::before,
+.mines__cell.is-exploded::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8d98a6, #14181d 60%);
+  box-shadow: 0 0 0 1px #14181d;
+}
+
+.mines__cell.is-exploded {
+  background: #e2574a;
+}
+
+.mines__times {
+  border-collapse: collapse;
+}
+
+.mines__times td {
+  padding: 2px 18px 2px 0;
+}

@@ -1,0 +1,114 @@
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  background:
+    radial-gradient(90% 60% at 50% 112%, rgba(124, 238, 226, 0.6), transparent 70%),
+    radial-gradient(70% 50% at 12% 18%, rgba(44, 156, 176, 0.5), transparent 70%),
+    linear-gradient(118deg, transparent 40%, rgba(160, 240, 220, 0.14) 48%, transparent 56%),
+    linear-gradient(#06304a, #0c5873 55%, #0a4a66);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.booting .boot {
+  display: grid;
+}
+
+.booting body {
+  overflow: hidden;
+}
+
+.boot.is-done {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.boot p {
+  margin: 0;
+}
+
+.fresh.wm .taskbar {
+  animation: taskbar-in 0.45s 0.1s both cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.fresh.wm .shortcuts li,
+.fresh.wm .gadget {
+  animation: settle-in 0.5s both cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.fresh.wm .shortcuts li:nth-child(1) {
+  animation-delay: 0.2s;
+}
+
+.fresh.wm .shortcuts li:nth-child(2) {
+  animation-delay: 0.26s;
+}
+
+.fresh.wm .shortcuts li:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.fresh.wm .shortcuts li:nth-child(4) {
+  animation-delay: 0.38s;
+}
+
+.fresh.wm .shortcuts li:nth-child(5) {
+  animation-delay: 0.44s;
+}
+
+.fresh.wm .shortcuts li:nth-child(6) {
+  animation-delay: 0.5s;
+}
+
+.fresh.wm .gadget--clock {
+  animation-delay: 0.35s;
+}
+
+.fresh.wm .gadget--cal {
+  animation-delay: 0.47s;
+}
+
+.fresh.wm .gadget--notes {
+  animation-delay: 0.59s;
+}
+
+.fresh.wm .gadget--photo {
+  animation-delay: 0.71s;
+}
+
+.boot--lock {
+  cursor: pointer;
+}
+
+.boot--lock .boot__ring {
+  display: none;
+}
+
+.boot--off {
+  background: #000;
+  cursor: none;
+}
+
+.boot--off > * {
+  display: none;
+}
+
+@keyframes taskbar-in {
+  from {
+    translate: 0 32px;
+  }
+}
+
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.94;
+  }
+}

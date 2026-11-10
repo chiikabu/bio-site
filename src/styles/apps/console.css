@@ -1,0 +1,32 @@
+.console {
+  display: block;
+  min-height: 220px;
+  padding: 2px 4px 6px;
+  overflow: auto;
+  background: #000;
+  color: #c0c0c0;
+  font: 13px/1.3 var(--mono);
+  cursor: text;
+}
+
+.console div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.console__line {
+  display: flex;
+  gap: 0;
+}
+
+.window .console .console__line input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  caret-color: currentColor;
+  outline: none;
+}

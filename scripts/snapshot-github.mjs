@@ -1,7 +1,3 @@
-// runs in ci before the build: saves github data to public/data/github.json so the page has
-// something to show instantly. only matters when the site runs without the worker; with the
-// worker, /github serves the same data live.
-
 import { mkdir, writeFile } from 'node:fs/promises';
 import { config } from '../src/config.js';
 import { collectGitHub } from '../src/lib/gh.js';

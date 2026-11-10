@@ -1,19 +1,18 @@
 import { animate, stagger } from 'animejs';
 import { DEFAULT_CONTENT, DEFAULT_LOG, mergeContent } from '../lib/content.js';
-import { renderBio, renderLinks, renderNow, renderFeatured, renderProjects, renderLog } from '../lib/render.js';
+import { renderBio, renderLinks, renderNow, renderFiles, renderPreviews, renderLog, renderTip } from '../lib/render.js';
 import { ago } from '../lib/time.js';
 
-// puts the content (defaults, then whatever the api says) on the page. only the parts whose html
-// actually changed get touched, and those get a small fade so you can tell something updated.
 export function createSections({ config, motion, onRendered }) {
   const $ = (id) => document.getElementById(id);
   const slots = {
     bio: $('bio'),
     links: $('links'),
     now: $('now'),
-    featured: $('featured'),
-    projects: $('projects'),
+    files: $('files'),
+    previews: $('previews'),
     log: $('log'),
+    tip: $('tipjar'),
   };
   const $status = $('status');
   const $statusText = $('status-text');
@@ -23,15 +22,16 @@ export function createSections({ config, motion, onRendered }) {
     bio: renderBio(content.bio),
     links: renderLinks(content.links),
     now: renderNow(content.now),
-    featured: renderFeatured(content.featured, { owner: config.github }),
-    projects: renderProjects(content.projects),
+    files: renderFiles(content, { owner: config.github }),
+    previews: renderPreviews(content, { owner: config.github }),
     log: renderLog(log, { timeZone: config.timezone }),
+    tip: renderTip(content.xmr),
   });
 
-  // what's on the page right now = the defaults the build baked in
   let shown = build(DEFAULT_CONTENT, DEFAULT_LOG);
   let current = { content: DEFAULT_CONTENT, log: DEFAULT_LOG, status: null };
   let statusText = '';
+  let dismissed = '';
 
   function applyVisibility() {
     const { content, log } = current;
@@ -40,6 +40,7 @@ export function createSections({ config, motion, onRendered }) {
       now: !content.now.length,
       projects: !content.featured && !content.projects.length,
       log: !log.length,
+      tip: !content.xmr,
     };
     document.querySelectorAll('section[data-section]').forEach((el) => {
       const key = el.dataset.section;
@@ -51,16 +52,17 @@ export function createSections({ config, motion, onRendered }) {
     const text = status?.text || '';
     const changed = text !== statusText;
     statusText = text;
-    $status.hidden = !text;
-    if (!text) return;
+    $status.hidden = !text || text === dismissed;
+    if ($status.hidden) return;
     $statusText.textContent = text;
     $statusWhen.dataset.ago = status.at || '';
     $statusWhen.textContent = status.at ? ago(status.at) : '';
-    if (changed && motion && document.documentElement.dataset.live) {
-      animate($status, { opacity: [0, 1], x: [-6, 0], duration: 450, ease: 'outCubic' });
-      animate($status.querySelector('.status__dot'), { scale: [1, 1.8, 1], duration: 700, ease: 'inOutQuad' });
-    }
+    if (changed && motion) animate($status, { opacity: [0, 1], y: [8, 0], duration: 320, ease: 'outCubic' });
   }
+  $('status-close').addEventListener('click', () => {
+    dismissed = statusText;
+    $status.hidden = true;
+  });
 
   function apply({ content: raw, log: rawLog, status }) {
     const content = mergeContent(raw);
@@ -74,7 +76,6 @@ export function createSections({ config, motion, onRendered }) {
       slots[key].innerHTML = html[key];
       if (!motion) continue;
       if (key === 'log') {
-        // new posts slide in, the rest stays put
         const fresh = [...slots.log.querySelectorAll('li[data-id]')].filter((li) => !before.has(li.dataset.id));
         if (fresh.length) animate(fresh, { opacity: [0, 1], y: [-8, 0], duration: 500, delay: stagger(80), ease: 'outCubic' });
       } else {

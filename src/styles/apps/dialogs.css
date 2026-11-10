@@ -1,0 +1,196 @@
+.taskdlg__main {
+  display: flex;
+  gap: 10px;
+  padding: 12px 12px 14px;
+}
+
+.taskdlg__main > svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.taskdlg__main > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.xmr__addr {
+  height: 5.6em;
+  overflow: hidden;
+  resize: none;
+  font: 12px/1.4 var(--mono) !important;
+  word-break: break-all;
+}
+
+.expander {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 2px 6px 3px 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  font: 12px var(--ui);
+  cursor: default;
+}
+
+.expander:hover {
+  border-color: #b8d6fb;
+  background: linear-gradient(#f7fbfe, #ebf3fd);
+}
+
+.expander::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  border: 1px solid #8a8f97;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 43%, #444 44% 56%, transparent 57%) 3px 3px / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 43%, #444 44% 56%, transparent 57%) 7px 3px / 5px 5px no-repeat,
+    linear-gradient(#fff, #dfe3e8);
+  background-position:
+    3.5px 6px,
+    7.5px 6px,
+    0 0;
+}
+
+.expander[aria-expanded='true']::before {
+  rotate: 180deg;
+}
+
+.xmr__qr {
+  width: 170px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid #abadb3;
+  background: #fff;
+  line-height: 0;
+}
+
+.xmr__qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.taskdlg__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #dfdfdf;
+  background: var(--face);
+}
+
+.taskdlg__foot {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 12px 9px;
+  border-top: 1px solid #dfdfdf;
+  background: var(--face);
+  box-shadow: inset 0 1px #fff;
+}
+
+.taskdlg__foot svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+
+.cpl {
+  padding: 14px 16px 16px;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0 14px;
+}
+
+.swatches button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px 5px;
+}
+
+.swatches i {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.1) 46%, transparent 48%),
+    rgb(var(--c));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+[data-glass='default'] > i {
+  --c: 116 176 214;
+}
+
+[data-glass='graphite'] > i {
+  --c: 118 122 128;
+}
+
+[data-glass='blue'] > i {
+  --c: 36 98 214;
+}
+
+[data-glass='teal'] > i {
+  --c: 24 158 158;
+}
+
+[data-glass='red'] > i {
+  --c: 196 44 44;
+}
+
+[data-glass='orange'] > i {
+  --c: 238 134 22;
+}
+
+[data-glass='pink'] > i {
+  --c: 236 104 172;
+}
+
+[data-glass='frost'] > i {
+  --c: 232 238 244;
+}
+
+#win-msg {
+  --w: 390px;
+}
+
+#win-run {
+  --w: 410px;
+}
+
+#msg-body p:last-child {
+  margin-bottom: 0;
+}
+
+.run__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.run__row input {
+  flex: 1;
+}
+
+@media (max-width: 560px) {
+  .swatches i {
+    width: 40px;
+    height: 40px;
+  }
+}

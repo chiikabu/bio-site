@@ -1,0 +1,51 @@
+.browser iframe {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+html:not(.wm) .browser iframe {
+  flex: none;
+  height: 72vh;
+}
+
+.ietabs {
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+  height: 28px;
+  padding: 0 6px;
+  border-bottom: 1px solid #8ea0b8;
+  background: linear-gradient(#f6f9fd, #dae6f5);
+}
+
+.ietab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  height: 24px;
+  margin-bottom: -1px;
+  padding: 0 14px 0 8px;
+  overflow: hidden;
+  border: 1px solid #8ea0b8;
+  border-bottom-color: #fff;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(#fff, #f5f8fc);
+  white-space: nowrap;
+}
+
+.ietab svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ietab span,
+#browser-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

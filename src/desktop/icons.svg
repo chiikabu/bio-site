@@ -1,0 +1,143 @@
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-folder-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc86" /><stop offset="1" stop-color="#dfae36" /></linearGradient>
+    <linearGradient id="g-folder-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2" /><stop offset="1" stop-color="#efc955" /></linearGradient>
+    <linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fdcff" /><stop offset="1" stop-color="#135fb8" /></linearGradient>
+    <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd" /><stop offset="1" stop-color="#b9c1ca" /></linearGradient>
+    <linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#dde6ef" /></linearGradient>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8" /><stop offset="1" stop-color="#dd9a1c" /></linearGradient>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4fb" /><stop offset="1" stop-color="#1b56ad" /></linearGradient>
+    <linearGradient id="g-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3b48" /><stop offset="1" stop-color="#070b10" /></linearGradient>
+    <linearGradient id="g-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dfb4" /><stop offset="1" stop-color="#cfa567" /></linearGradient>
+  </defs>
+
+  <symbol id="cap-min" viewBox="0 0 12 10"><path d="M1.5 6.5h9V9h-9z" /></symbol>
+  <symbol id="cap-max" viewBox="0 0 12 10"><path fill-rule="evenodd" d="M1.5 1.5h9v7h-9zm2 2.5v2.5h5V4z" /></symbol>
+  <symbol id="cap-close" viewBox="0 0 12 10"><path d="M1.8 1.2h2.6L6 3.2l1.6-2h2.6L7.3 5l2.9 3.8H7.6L6 6.8l-1.6 2H1.8L4.7 5z" /></symbol>
+
+  <symbol id="ic-welcome" viewBox="0 0 32 32">
+    <path d="M4 4.5h24A1.5 1.5 0 0 1 29.5 6v14.5A1.5 1.5 0 0 1 28 22H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5z" fill="url(#g-metal)" stroke="#5f6b78" />
+    <path d="M5 7h22v12.5H5z" fill="url(#g-screen)" stroke="#274a7c" stroke-width=".8" />
+    <path d="M5 7h22v4.5c-8.5.5-15.5 3-22 7z" fill="#fff" opacity=".28" />
+    <path d="M13 22h6l1.2 4.5h-8.4z" fill="url(#g-metal)" stroke="#5f6b78" />
+    <path d="M9.5 26.5h13a1 1 0 0 1 1 1v.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-.5a1 1 0 0 1 1-1z" fill="url(#g-metal)" stroke="#5f6b78" />
+  </symbol>
+  <symbol id="ic-folder" viewBox="0 0 32 32">
+    <path d="M3 8.3c0-1 .8-1.8 1.8-1.8h7.4l2.4 2.8h12.6c1 0 1.8.8 1.8 1.8V25c0 1-.8 1.8-1.8 1.8H4.8c-1 0-1.8-.8-1.8-1.8z" fill="url(#g-folder-b)" stroke="#b5861c" />
+    <path d="M6 11.5h20v9H6z" fill="#fff" stroke="#c4c9cf" stroke-width=".6" />
+    <path d="M2.2 14.8c-.2-1 .6-1.9 1.6-1.9h24.4c1 0 1.8.9 1.6 1.9l-1.5 10.4c-.1.9-.9 1.6-1.8 1.6h-21c-.9 0-1.7-.7-1.8-1.6z" fill="url(#g-folder-f)" stroke="#bd8f28" />
+    <path d="M3.7 14.9h24.6" stroke="#fff" stroke-opacity=".75" />
+  </symbol>
+  <symbol id="ic-app" viewBox="0 0 32 32">
+    <path d="M5 5h22a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="url(#g-paper)" stroke="#4d5f74" />
+    <path d="M5 5h22a2 2 0 0 1 2 2v4H3V7a2 2 0 0 1 2-2z" fill="url(#g-blue)" stroke="#1c4c8f" />
+    <path d="M21.5 7.2h5v2.3h-5z" fill="#e2574a" stroke="#8f271d" stroke-width=".6" />
+    <path d="M13 14.5l8 4.5-8 4.5z" fill="#3fb24a" stroke="#1d7428" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="ic-notepad" viewBox="0 0 32 32">
+    <path d="M7.5 4.5h17A1.5 1.5 0 0 1 26 6v21a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 6 27V6a1.5 1.5 0 0 1 1.5-1.5z" fill="url(#g-paper)" stroke="#6f7b89" />
+    <path d="M7.5 4.5h17A1.5 1.5 0 0 1 26 6v4H6V6a1.5 1.5 0 0 1 1.5-1.5z" fill="url(#g-blue)" stroke="#1c4c8f" />
+    <path d="M10 3v4M14 3v4M18 3v4M22 3v4" stroke="#56616d" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M9.5 14.5h13M9.5 18.5h13M9.5 22.5H18" stroke="#8ea6bf" />
+  </symbol>
+  <symbol id="ic-mail" viewBox="0 0 32 32">
+    <path d="M4.5 8h23A1.5 1.5 0 0 1 29 9.5v14a1.5 1.5 0 0 1-1.5 1.5h-23A1.5 1.5 0 0 1 3 23.5v-14A1.5 1.5 0 0 1 4.5 8z" fill="url(#g-paper)" stroke="#6f7b89" />
+    <path d="M3.6 9 16 18.5 28.4 9" fill="none" stroke="#7f92a6" />
+    <path d="M3.6 24.2l8.9-8M28.4 24.2l-8.9-8" fill="none" stroke="#b3c0cd" />
+    <path d="M21.5 4.5h7v6h-7z" fill="url(#g-blue)" stroke="#fff" />
+  </symbol>
+  <symbol id="ic-taskmgr" viewBox="0 0 32 32">
+    <path d="M4 4.5h24A1.5 1.5 0 0 1 29.5 6v14.5A1.5 1.5 0 0 1 28 22H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5z" fill="url(#g-metal)" stroke="#5f6b78" />
+    <path d="M5 7h22v12.5H5z" fill="url(#g-dark)" stroke="#000" stroke-width=".8" />
+    <path d="M6 16.5l3-3 3 2 3-6 3 5.5 3-3.5 5 2.5" fill="none" stroke="#3cf04f" stroke-width="1.3" stroke-linejoin="round" />
+    <path d="M13 22h6l1.2 4.5h-8.4z" fill="url(#g-metal)" stroke="#5f6b78" />
+    <path d="M9.5 26.5h13a1 1 0 0 1 1 1v.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-.5a1 1 0 0 1 1-1z" fill="url(#g-metal)" stroke="#5f6b78" />
+  </symbol>
+  <symbol id="ic-coin" viewBox="0 0 32 32">
+    <circle cx="20.5" cy="19.5" r="9" fill="url(#g-gold)" stroke="#a86f10" />
+    <circle cx="12.5" cy="13.5" r="9.5" fill="url(#g-gold)" stroke="#a86f10" />
+    <circle cx="12.5" cy="13.5" r="6.8" fill="none" stroke="#c98f1c" />
+    <path d="M9 17v-7l3.5 4 3.5-4v7" fill="none" stroke="#9a640c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M6 9.5c2-3 5-4.5 8.5-4" fill="none" stroke="#fff" stroke-opacity=".8" stroke-linecap="round" />
+  </symbol>
+  <symbol id="ic-color" viewBox="0 0 32 32">
+    <path d="M16 4.5c7.2 0 12.5 4.6 12.5 10.3 0 3.7-3 5.2-6.2 5.2h-2.6c-1.6 0-2.6 1.1-2.1 2.6l.5 1.5c.5 1.6-.6 3.4-2.7 3.4C8.8 27.5 3.5 22.4 3.5 16S8.8 4.5 16 4.5z" fill="url(#g-wood)" stroke="#8a6534" />
+    <circle cx="9.5" cy="14" r="2.3" fill="#e2574a" stroke="#8f271d" stroke-width=".6" />
+    <circle cx="14.5" cy="9.5" r="2.3" fill="#f3c63c" stroke="#a37d12" stroke-width=".6" />
+    <circle cx="20.5" cy="10" r="2.3" fill="#4fb85a" stroke="#1d7428" stroke-width=".6" />
+    <circle cx="24" cy="14.5" r="2.3" fill="#3f8fe0" stroke="#1c4c8f" stroke-width=".6" />
+  </symbol>
+  <symbol id="ic-link" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="12.5" fill="url(#g-blue)" stroke="#1c4c8f" />
+    <path d="M3.5 16h25M16 3.5c-6 4.5-6 20.5 0 25M16 3.5c6 4.5 6 20.5 0 25M6 9.5h20M6 22.5h20" fill="none" stroke="#d6ecff" stroke-opacity=".85" stroke-width=".9" />
+    <path d="M6 12c3-5.5 8-7.5 14-6.5-5 .5-10 3-14 6.5z" fill="#fff" opacity=".35" />
+  </symbol>
+  <symbol id="ic-paint" viewBox="0 0 32 32">
+    <path d="M5 6.5h17A1.5 1.5 0 0 1 23.5 8v16a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 24V8A1.5 1.5 0 0 1 5 6.5z" fill="url(#g-paper)" stroke="#6f7b89" />
+    <path d="M6.5 21c3-6 6-2 8.5-6 1.5 2 3.5 2.5 5.5 6z" fill="#4fb85a" stroke="#1d7428" stroke-width=".7" />
+    <circle cx="10" cy="12" r="2.2" fill="#f3c63c" stroke="#a37d12" stroke-width=".6" />
+    <path d="M27.5 4.5l2.5 2.5-10.5 13-4 1.5 1.5-4z" fill="#e2a24a" stroke="#8a5a1c" stroke-linejoin="round" />
+    <path d="M15.5 21.5c-1.5.5-2.5 2-2 4.5 2.5.5 4.5-.5 5-2.5z" fill="#2b62c4" stroke="#12356f" stroke-width=".7" />
+  </symbol>
+  <symbol id="ic-run" viewBox="0 0 32 32">
+    <path d="M4.5 6h23A1.5 1.5 0 0 1 29 7.5v15a1.5 1.5 0 0 1-1.5 1.5h-23A1.5 1.5 0 0 1 3 22.5v-15A1.5 1.5 0 0 1 4.5 6z" fill="url(#g-paper)" stroke="#4d5f74" />
+    <path d="M4.5 6h23A1.5 1.5 0 0 1 29 7.5V11H3V7.5A1.5 1.5 0 0 1 4.5 6z" fill="url(#g-blue)" stroke="#1c4c8f" />
+    <path d="M7 15.5h13.5v4.5H7z" fill="#fff" stroke="#8ea6bf" />
+    <path d="M9 17.8h5" stroke="#1c3a8a" stroke-width="1.4" />
+    <path d="M22.5 14.5l5 3.2-5 3.3z" fill="#3fb24a" stroke="#1d7428" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="ic-error" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="13" fill="#d8301c" stroke="#7a130a" />
+    <path d="M5.5 13c2.5-6 8-9 14-8.5C13 6 8 9 5.5 13z" fill="#fff" opacity=".4" />
+    <path d="M11 11l10 10M21 11L11 21" stroke="#fff" stroke-width="3.2" stroke-linecap="round" />
+  </symbol>
+  <symbol id="ic-info" viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="7" fill="url(#g-blue)" stroke="#1c4c8f" />
+    <path d="M8 4.6v.1M8 7.3v4.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round" />
+  </symbol>
+  <symbol id="ic-search" viewBox="0 0 16 16">
+    <path d="M6.8 2.5a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zM10 10l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+  </symbol>
+  <symbol id="ic-plane" viewBox="0 0 24 24">
+    <path d="M3 10.8 21 3.5l-5.2 17-4.4-5.4-3.3 3.9.3-5.7z" />
+    <path d="m8.4 13.3 12.6-9.8" />
+  </symbol>
+  <symbol id="ic-calc" viewBox="0 0 32 32">
+    <path d="M8 3.5h16A2.5 2.5 0 0 1 26.5 6v20a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 26V6A2.5 2.5 0 0 1 8 3.5z" fill="url(#g-metal)" stroke="#5f6b78" />
+    <path d="M8.5 6.5h15v5h-15z" fill="#dff3d2" stroke="#6f8a62" />
+    <path d="M9 14.5h3v3H9zM14.5 14.5h3v3h-3zM20 14.5h3v3h-3zM9 19.5h3v3H9zM14.5 19.5h3v3h-3zM9 24.5h3v2H9zM14.5 24.5h3v2h-3z" fill="#fff" stroke="#7c8794" stroke-width=".7" />
+    <path d="M20 19.5h3v7h-3z" fill="#e2574a" stroke="#8f271d" stroke-width=".7" />
+  </symbol>
+  <symbol id="ic-cmd" viewBox="0 0 32 32">
+    <path d="M4.5 5.5h23A1.5 1.5 0 0 1 29 7v18a1.5 1.5 0 0 1-1.5 1.5h-23A1.5 1.5 0 0 1 3 25V7a1.5 1.5 0 0 1 1.5-1.5z" fill="url(#g-metal)" stroke="#4d5f74" />
+    <path d="M5 9.5h22v15H5z" fill="#000" />
+    <path d="M7.5 13l3.5 3-3.5 3M13 20h6" fill="none" stroke="#e6e6e6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="ic-mines" viewBox="0 0 32 32">
+    <path d="M5 4.5h22A1.5 1.5 0 0 1 28.5 6v20a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 26V6A1.5 1.5 0 0 1 5 4.5z" fill="url(#g-blue)" stroke="#1c4c8f" />
+    <path d="M16 7v18M7 16h18M9.5 9.5l13 13M22.5 9.5l-13 13" stroke="#14181d" stroke-width="1.8" stroke-linecap="round" />
+    <circle cx="16" cy="16" r="6" fill="#20262d" stroke="#000" />
+    <circle cx="13.8" cy="13.8" r="1.7" fill="#fff" opacity=".8" />
+  </symbol>
+  <symbol id="ic-recycle" viewBox="0 0 32 32">
+    <path d="M8 9h16l-1.8 17.5a2 2 0 0 1-2 1.5h-8.4a2 2 0 0 1-2-1.5z" fill="#cfe6f6" fill-opacity=".85" stroke="#5f7f9c" />
+    <ellipse cx="16" cy="9" rx="8.5" ry="2.6" fill="#eaf5fc" stroke="#5f7f9c" />
+    <path d="M11.5 13l.8 12M16 13.5v12M20.5 13l-.8 12" stroke="#8fb0c9" />
+    <path d="M9.2 11.5c1.3 5 1.3 9.5 1.8 14" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round" />
+  </symbol>
+  <symbol id="ic-recycle-full" viewBox="0 0 32 32">
+    <path d="M10.5 9l2-5 3.5 2.5 2.5-3.5 3.5 5-2 3h-8z" fill="#fff" stroke="#9aa7b4" stroke-linejoin="round" />
+    <path d="M8 9h16l-1.8 17.5a2 2 0 0 1-2 1.5h-8.4a2 2 0 0 1-2-1.5z" fill="#cfe6f6" fill-opacity=".85" stroke="#5f7f9c" />
+    <path d="M7.5 9c0 1.5 3.8 2.6 8.5 2.6s8.5-1.1 8.5-2.6" fill="none" stroke="#5f7f9c" />
+    <path d="M11 22l4-4 3 2.5 3-4.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+    <path d="M11.5 13l.8 12M20.5 13l-.8 12" stroke="#8fb0c9" />
+  </symbol>
+  <symbol id="ic-turnip" viewBox="0 0 32 32">
+    <path d="M16 12c7 0 10 4 10 8.5 0 5-4.5 8-10 9-5.5-1-10-4-10-9C6 16 9 12 16 12z" fill="#fbf7f2" stroke="#8b7b6b" />
+    <path d="M7 17c2.5-3.5 6-5 9-5s6.5 1.5 9 5c-3-1.5-6-2-9-2s-6 .5-9 2z" fill="#c9a2d9" stroke="#8a5fa0" stroke-width=".7" />
+    <path d="M16 12c-1-4-4-7-7.5-7.5 0 4 3 7 7.5 7.5zm0 0c1-4 4-7 7.5-7.5 0 4-3 7-7.5 7.5zm0 0V4" fill="#7fc36a" stroke="#3f7f33" stroke-linejoin="round" />
+    <circle cx="13" cy="21" r="1" fill="#5b4a3e" />
+    <circle cx="19" cy="21" r="1" fill="#5b4a3e" />
+    <path d="M14.8 23.5q1.2 1 2.4 0" fill="none" stroke="#5b4a3e" stroke-linecap="round" />
+  </symbol>
+</svg>
