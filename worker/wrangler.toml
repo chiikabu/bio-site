@@ -1,19 +1,36 @@
+# setup, once:
+#   npx wrangler login
+#   npx wrangler kv namespace create KV       paste the id it prints below
+#   npx wrangler secret put SECRET            any long random string
+#   npx wrangler secret put BOT_TOKEN         from @BotFather
+#   npx wrangler secret put OWNER_ID          your numeric telegram user id
+#   npx wrangler deploy
+#   open https://<your worker>/setup?key=<SECRET> once, then send the bot /start
+#
+# the bot only ever answers OWNER_ID. without it, it answers nobody.
+# optional secrets: GITHUB_TOKEN (fine-grained, public read-only), ADMIN_PASSWORD
+# local dev: secrets go in worker/.dev.vars, along with ALLOWED_ORIGINS="http://localhost:5173"
+
 name = "chiikabu-api"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 
 [vars]
 # sites allowed to send notes and use the admin panel
-ALLOWED_ORIGINS = "https://chiikabu.moe,https://www.chiikabu.moe,http://localhost:5173,http://localhost:4173"
+ALLOWED_ORIGINS = "https://chiikabu.moe,https://www.chiikabu.moe"
 # where the admin login link in telegram points
 SITE_URL = "https://chiikabu.moe"
 GITHUB_USER = "chiikabu"
 FEATURED_REPO = "the-browsing-of-isaac"
-# stop forwarding notes after this many in a day (spam brake)
+# the x account whose follower count is tracked
+X_USER = "chiikabu"
+# stop forwarding notes after this many in a day
 MAX_PER_DAY = "100"
 
-# make one with: npx wrangler kv namespace create KV
-# then paste the id it prints here
+# refresh the follower count hourly
+[triggers]
+crons = ["7 * * * *"]
+
 [[kv_namespaces]]
 binding = "KV"
 id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"

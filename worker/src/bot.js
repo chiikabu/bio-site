@@ -1,31 +1,12 @@
 import { DEFAULT_LOG, mergeContent } from '../../src/lib/content.js';
 import { plain } from '../../src/lib/markup.js';
-import { createCode } from './auth.js';
-import { addPost, removePost, setStatus, clearStatus, getStatus, getContent, saveContent } from './store.js';
-
-export const botReady = (env) => !!(env.BOT_TOKEN && env.OWNER_CHAT_ID && String(env.OWNER_CHAT_ID) !== '0');
-
-export function tg(env, method, body) {
-  const init = { method: 'POST' };
-  if (body instanceof FormData) init.body = body;
-  else {
-    init.headers = { 'Content-Type': 'application/json' };
-    init.body = JSON.stringify(body);
-  }
-  return fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, init);
-}
-
-export const toOwner = (env, text) => tg(env, 'sendMessage', { chat_id: env.OWNER_CHAT_ID, text, link_preview_options: { is_disabled: true } });
-
-const site = (env) => String(env.SITE_URL || 'https://chiikabu.moe').replace(/\/$/, '');
-
-export async function sendLoginCode(env) {
-  const code = await createCode(env);
-  const res = await toOwner(env, `admin login code: ${code}\n\nor just open ${site(env)}/admin/#code=${code}\n(works once, for 5 minutes)`);
-  return res.ok;
-}
+import { HttpError } from './http.js';
+import * as store from './store.js';
+import { isOwner, sendToOwner } from './telegram.js';
+import { showScreen, handlePanelButton, handlePanelReply, cancelPending, upsertNowRow, sendLoginCode } from './panel.js';
 
 const HELP = [
+  '/menu  open the panel',
   '/status <text>  set the line under the clock',
   '/status  show it',
   '/clear  remove it',
@@ -34,89 +15,87 @@ const HELP = [
   '/now  show the now list',
   '/now <label>: <text>  set a now row ("/now playing: balatro")',
   '/now <label>  remove that row',
-  '/login  get a link to the admin panel',
+  '/followers  x follower count',
+  '/login  get a link to the web admin',
+  '/cancel  stop what the panel was asking for',
 ].join('\n');
 
-async function nowCommand(env, arg) {
-  const content = mergeContent(await getContent(env));
-  if (!arg) {
-    return content.now.length ? content.now.map((n) => `${n.label}: ${plain(n.text)}`).join('\n') : 'the now list is empty';
+async function statusCommand(env, text) {
+  if (!text) {
+    const status = await store.getStatus(env);
+    return sendToOwner(env, status ? `Current status: ${status.text}` : 'No status set. Try /status eating ramen');
   }
-  const colon = arg.indexOf(':');
-  const [label, text] = colon > 0 ? [arg.slice(0, colon), arg.slice(colon + 1)] : [arg.split(/\s+/)[0], arg.split(/\s+/).slice(1).join(' ')];
-  const key = label.trim().toLowerCase();
-  const rows = content.now.filter((n) => n.label.toLowerCase() !== key);
-  const existing = content.now.find((n) => n.label.toLowerCase() === key);
-  if (!text.trim()) {
-    if (!existing) return `there's no "${key}" row`;
-    await saveContent(env, { ...(await getContent(env)), now: rows });
-    return `removed "${key}"`;
+  const status = await store.setStatus(env, text);
+  return sendToOwner(env, `The site now says: ${status.text}`);
+}
+
+async function postCommand(env, text) {
+  if (!text) return sendToOwner(env, '/post <text>');
+  const post = await store.addPost(env, text, DEFAULT_LOG);
+  return sendToOwner(env, post ? 'Posted to the log.' : "That didn't post.");
+}
+
+async function unpostCommand(env) {
+  const removed = await store.removePost(env, 'latest', DEFAULT_LOG);
+  return sendToOwner(env, removed ? 'Removed the latest post.' : 'The log is already empty.');
+}
+
+async function nowCommand(env, text) {
+  if (!text) {
+    const { now } = mergeContent(await store.getContent(env));
+    return sendToOwner(env, now.map((row) => `${row.label}: ${plain(row.text)}`).join('\n') || 'The now list is empty.');
   }
-  const row = { label: label.trim(), text: text.trim() };
-  const next = existing ? content.now.map((n) => (n === existing ? row : n)) : [...rows, row];
-  await saveContent(env, { ...(await getContent(env)), now: next });
-  return `now: ${row.label}: ${row.text}`;
+  const colon = text.indexOf(':');
+  const [first, ...rest] = text.split(/\s+/);
+  const [label, value] = colon > 0 ? [text.slice(0, colon), text.slice(colon + 1)] : [first, rest.join(' ')];
+  const result = await upsertNowRow(env, label, value);
+  if (result.row) return sendToOwner(env, `Now: ${result.row.label}: ${result.row.text}`);
+  return sendToOwner(env, result.removed ? `Removed "${label.trim()}".` : `There's no "${label.trim()}" row.`);
+}
+
+async function clearCommand(env) {
+  await store.clearStatus(env);
+  return sendToOwner(env, 'Status cleared.');
+}
+
+async function cancelCommand(env) {
+  await cancelPending(env);
+  return showScreen(env, 'menu');
+}
+
+const commands = {
+  '/start': (env) => showScreen(env, 'menu'),
+  '/menu': (env) => showScreen(env, 'menu'),
+  '/help': (env) => sendToOwner(env, HELP),
+  '/cancel': cancelCommand,
+  '/status': statusCommand,
+  '/clear': clearCommand,
+  '/post': postCommand,
+  '/unpost': unpostCommand,
+  '/now': nowCommand,
+  '/followers': (env) => showScreen(env, 'followers'),
+  '/login': (env) => sendLoginCode(env),
+};
+
+function handleMessage(env, text) {
+  if (!text.startsWith('/')) return handlePanelReply(env, text);
+  const [word] = text.split(/\s+/);
+  const name = word.toLowerCase().replace(/@.*$/, '');
+  const command = commands[name];
+  if (!command) return sendToOwner(env, `Don't know ${name}. /help lists everything.`);
+  return command(env, text.slice(word.length).trim());
 }
 
 export async function handleUpdate(env, update) {
-  const msg = update?.message;
-  if (!msg?.text) return;
+  const query = update?.callback_query;
+  const message = update?.message;
+  if (!isOwner(env, (query || message)?.from)) return;
 
-  const allowed = (env.TELEGRAM_USER || 'shisa').toLowerCase().replace(/^@/, '');
-  const sender = (msg.from?.username || '').toLowerCase().replace(/^@/, '');
-
-  if (sender && sender !== allowed) {
-    return;
-  }
-
-  const chat = String(msg.chat.id);
-  const reply = (text) => tg(env, 'sendMessage', { chat_id: chat, text, link_preview_options: { is_disabled: true } });
-  const text = msg.text.trim();
-  const cmd = text.split(/\s+/)[0];
-  const command = cmd.toLowerCase().replace(/@.*$/, '');
-  const arg = text.slice(cmd.length).trim();
-
-  if (!sender && String(msg.from?.id) !== String(env.OWNER_CHAT_ID)) {
-    if (command === '/start' || command === '/id') return reply(`hi! your chat id is ${chat}`);
-    return;
-  }
-
-  if (sender === allowed && (!env.OWNER_CHAT_ID || String(env.OWNER_CHAT_ID) === '0')) {
-    env.OWNER_CHAT_ID = chat;
-    if (env.KV?.put) await env.KV.put('owner_chat_id', chat);
-  }
-
-  if (command === '/start' || command === '/id') return reply(`hi! your chat id is ${chat}`);
-  if (chat !== String(env.OWNER_CHAT_ID)) return;
-
-  switch (command) {
-    case '/help':
-      return reply(HELP);
-    case '/status': {
-      if (!arg) {
-        const s = await getStatus(env);
-        return reply(s ? `current status: ${s.text}` : 'no status set. try /status eating ramen');
-      }
-      const s = await setStatus(env, arg);
-      return reply(`ok, the site says: ${s.text}`);
-    }
-    case '/clear':
-      await clearStatus(env);
-      return reply('status cleared');
-    case '/post': {
-      if (!arg) return reply('/post <text>');
-      const post = await addPost(env, arg, DEFAULT_LOG);
-      return reply(post ? 'posted to the log' : "that didn't post");
-    }
-    case '/unpost':
-      return reply((await removePost(env, 'latest', DEFAULT_LOG)) ? 'removed the latest post' : 'the log is already empty');
-    case '/now':
-      return reply(await nowCommand(env, arg));
-    case '/login':
-      await sendLoginCode(env);
-      return;
-    default:
-      if (command.startsWith('/')) return reply(`don't know ${command}. /help lists everything`);
+  try {
+    if (query) await handlePanelButton(env, query);
+    else if (message.text) await handleMessage(env, message.text.trim());
+  } catch (error) {
+    if (!(error instanceof HttpError)) console.error(error);
+    await sendToOwner(env, error instanceof HttpError ? error.message : "That didn't work. Try again in a bit.");
   }
 }
-

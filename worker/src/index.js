@@ -2,13 +2,17 @@ import { DEFAULT_LOG } from '../../src/lib/content.js';
 import { corsFor, isAllowed, json, readJSON, HttpError, ip } from './http.js';
 import { issueToken, requireAdmin, checkCode, checkPassword } from './auth.js';
 import * as store from './store.js';
-import { botReady, tg, sendLoginCode, handleUpdate } from './bot.js';
+import { botReady, ownerId, tg } from './telegram.js';
+import { handleUpdate } from './bot.js';
+import { sendLoginCode } from './panel.js';
 import { getGitHub } from './github.js';
+import { getFollowers, followerSummary } from './x.js';
 
 const MAX_MESSAGE = 1000;
 const MAX_FROM = 60;
 const MAX_DOODLE = 1_400_000;
 const COOLDOWN = 60;
+const WEBHOOK_UPDATES = ['message', 'callback_query'];
 
 export default {
   async fetch(req, env, ctx) {
@@ -25,6 +29,10 @@ export default {
       return json({ error: 'something broke' }, 500, cors);
     }
   },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(getFollowers(env, { force: true }));
+  },
 };
 
 async function route(req, env, ctx, url) {
@@ -37,8 +45,8 @@ async function route(req, env, ctx, url) {
     return json(state);
   }
   if (path === '/github' && m === 'GET') {
-    const data = await getGitHub(env, ctx);
-    return data ? json(data, 200, { 'Cache-Control': 'public, max-age=60' }) : json({ error: 'github is unreachable' }, 502);
+    const [data, followers] = await Promise.all([getGitHub(env, ctx), getFollowers(env).catch(() => null)]);
+    return data ? json({ ...data, x: followerSummary(followers) }, 200, { 'Cache-Control': 'public, max-age=60' }) : json({ error: 'github is unreachable' }, 502);
   }
   if (path === '/note' && m === 'POST') return postNote(req, env);
   if (path === '/telegram' && m === 'POST') {
@@ -48,7 +56,7 @@ async function route(req, env, ctx, url) {
   }
   if (path === '/setup' && m === 'GET') {
     if (!env.SECRET || url.searchParams.get('key') !== env.SECRET) return new Response('nope', { status: 401 });
-    const res = await tg(env, 'setWebhook', { url: `${url.origin}/telegram`, secret_token: env.SECRET, allowed_updates: ['message'] });
+    const res = await tg(env, 'setWebhook', { url: `https://${url.host}/telegram`, secret_token: env.SECRET, allowed_updates: WEBHOOK_UPDATES });
     return json(await res.json(), res.ok ? 200 : 502);
   }
 
@@ -133,15 +141,30 @@ async function postNote(req, env) {
 
   if (botReady(env)) {
     const head = `✉️ ${png ? 'doodle' : 'note'} from chiikabu.moe${from ? `\nfrom: ${from}` : ''}`;
+    const handle = /^@[A-Za-z0-9_]{4,32}$/.test(from) ? from.slice(1) : null;
+    const markup = handle ? { inline_keyboard: [[{ text: `reply to ${from}`, url: `https://t.me/${handle}` }]] } : null;
     let res;
     if (png) {
-      const fd = new FormData();
-      fd.append('chat_id', env.OWNER_CHAT_ID);
-      fd.append('caption', `${head}${message ? `\n\n${message}` : ''}`.slice(0, 1024));
-      fd.append('photo', new Blob([png], { type: 'image/png' }), 'doodle.png');
-      res = await tg(env, 'sendPhoto', fd);
+      const send = (method, field) => {
+        const fd = new FormData();
+        fd.append('chat_id', ownerId(env));
+        fd.append('caption', `${head}${message ? `\n\n${message}` : ''}`.slice(0, 1024));
+        if (markup) fd.append('reply_markup', JSON.stringify(markup));
+        fd.append(field, new Blob([png], { type: 'image/png' }), `doodle-${day}.png`);
+        return tg(env, method, fd);
+      };
+      res = await send('sendPhoto', 'photo');
+      if (!res.ok) {
+        console.error('sendPhoto said', res.status, await res.text());
+        res = await send('sendDocument', 'document');
+      }
     } else {
-      res = await tg(env, 'sendMessage', { chat_id: env.OWNER_CHAT_ID, text: `${head}\n\n${message}`, link_preview_options: { is_disabled: true } });
+      res = await tg(env, 'sendMessage', {
+        chat_id: ownerId(env),
+        text: `${head}\n\n${message}`,
+        link_preview_options: { is_disabled: true },
+        ...(markup ? { reply_markup: markup } : {}),
+      });
     }
     if (!res.ok) {
       console.error('telegram said', res.status, await res.text());

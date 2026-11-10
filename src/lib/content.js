@@ -23,16 +23,22 @@ export const DEFAULT_CONTENT = {
   },
   projects: [
     {
-      name: 'gift-mono-finder',
-      repo: 'gift-mono-finder',
-      url: 'https://github.com/chiikabu/gift-mono-finder',
-      description: "which telegram gift backdrops match each gift model's colour, across all 64 collections. json and csv.",
-    },
-    {
       name: 'boi-portable',
       repo: 'boi-portable',
       url: 'https://github.com/chiikabu/boi-portable',
       description: 'the chunked, portable payload the browsing of isaac streams its data from.',
+    },
+    {
+      name: 'lunar-for-roblox-decompiled',
+      repo: 'lunar-for-roblox-decompiled',
+      url: 'https://github.com/chiikabu/lunar-for-roblox-decompiled',
+      description: 'lunar for roblox 1.0.16, decompiled. the electron app, the nsis installer and the native dlls.',
+    },
+    {
+      name: 'gift-mono-finder',
+      repo: 'gift-mono-finder',
+      url: 'https://github.com/chiikabu/gift-mono-finder',
+      description: "which telegram gift backdrops match each gift model's colour, across all 64 collections. json and csv.",
     },
   ],
   xmr: '865vVS33d9DSh9QgK369i8LvYzbnKMw5MLPzNhJp8pmBcd5xWY8F1pBczFsXFnFks26SdCMQF9uyd4ZqyWwvFQ2rJfiZH8B',

@@ -107,6 +107,7 @@ export function createGitHubView({ config, motion, sections, onFilled }) {
       group('System', [
         ['Repos', num(data.user?.publicRepos)],
         ['Followers', num(data.user?.followers)],
+        ...(data.x ? [['X followers', num(data.x.followers)]] : []),
         ['Up Time', esc(since(data.user?.createdAt))],
       ]);
     $total.textContent = `Contributions: ${num(cal.total)}`;
@@ -211,9 +212,20 @@ export function createGitHubView({ config, motion, sections, onFilled }) {
       .join('');
   }
 
+  function showFollowers() {
+    const x = data?.x;
+    if (!x?.followers) return;
+    const profile = new RegExp(`^https?://(www\\.)?(x|twitter)\\.com/${x.handle}/?$`, 'i');
+    const label = [...document.querySelectorAll('#links a')].find((link) => profile.test(link.href))?.querySelector('small');
+    if (!label) return;
+    label.dataset.where ??= label.textContent;
+    label.textContent = `${label.dataset.where} · ${num(x.followers)} followers`;
+  }
+
   function refill() {
     fillProjects();
     renderPRs();
+    showFollowers();
     onFilled?.();
   }
 
