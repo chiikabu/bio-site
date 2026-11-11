@@ -198,33 +198,41 @@ assert.equal((await deliver({ message: { text: '/status hacked', chat: { id: 42 
 assert.equal((await press('status-clear', 7)).length, 0, 'strangers cannot press buttons');
 assert.equal((await ok(await call('/state'))).status, null);
 
-assert.match(await say('/status fighting the audio host layer'), /The site now says: fighting/);
+assert.match(await say('/status fighting the audio host layer'), /^Saved\.\n\nStatus\n.+\n\nfighting the audio host layer$/);
 assert.equal((await ok(await call('/state'))).status.text, 'fighting the audio host layer');
-assert.match(await say('/status'), /Current status: fighting/);
-await say('/clear');
+let shown = await deliver(textFrom('/status'));
+assert.match(shown.at(-1).body.text, /^Status\n.+\n\nfighting/);
+assert.ok(buttonsOf(shown.at(-1)).includes('Set status'), 'a bare command shows its buttons');
+assert.match(await say('/clear'), /^Status cleared\./);
 assert.equal((await ok(await call('/state'))).status, null);
 
-await say('/post from telegram');
+assert.match(await say('/post from telegram'), /^Posted\.\n\nLog/);
 assert.equal((await ok(await call('/state'))).log[0].text, 'from telegram');
-assert.match(await say('/unpost'), /Removed/);
+assert.match(await say('/unpost'), /^Removed the latest post\./);
 assert.equal((await ok(await call('/state'))).log[0].text, 'new site. say hi if you like it.');
+assert.match(await say('/post'), /Send the post for the log/, 'a bare /post asks for the text');
+assert.match(await say('asked for by the bot'), /^Saved\.\n\nLog/);
+assert.equal((await ok(await call('/state'))).log[0].text, 'asked for by the bot');
+await say('/unpost');
 
-assert.match(await say('/now playing: balatro'), /Now: playing: balatro/);
+assert.match(await say('/now playing: balatro'), /^Saved\.\n\nNow\n.+\n\n[^]*playing: balatro/);
 let content = await liveContent();
 assert.equal(content.bio, 'new bio');
 assert.deepEqual(content.now.at(-1), { label: 'playing', text: 'balatro' });
 assert.match(await say('/now playing: something else'), /something else/);
 assert.match(await say('/now'), /playing: something else/);
-assert.match(await say('/now playing'), /Removed "playing"/);
+assert.match(await say('/now playing'), /^Removed "playing"\./);
 assert.ok(!(await liveContent()).now.some((row) => row.label === 'playing'));
-assert.match(await say('/help'), /\/post <text>/);
+assert.match(await say('/now nothing'), /^There's no "nothing" row\./);
+assert.match(await say('/help'), /\/post  Add a post to the log/);
 assert.match(await say('/nonsense'), /Don't know \/nonsense/);
 kv.delete('code-cooldown');
 assert.match(await say('/login'), /Admin login code: \d{6}/);
 assert.match(await say('/login'), /wait a minute/);
 
-let shown = await deliver(textFrom('/start'));
-assert.equal(shown.at(-1).method, 'sendMessage');
+shown = await deliver(textFrom('/start'));
+assert.deepEqual(shown.map((each) => each.method), ['sendMessage', 'sendMessage']);
+assert.deepEqual(shown[0].body.reply_markup.keyboard.flat().map((key) => key.text), ['Set status', 'New post', 'Now', 'Inbox', 'Followers', 'Menu']);
 assert.equal(shown.at(-1).body.chat_id, '42');
 assert.match(shown.at(-1).body.text, /X followers: 167/);
 assert.ok(['Status', 'Projects', 'Tip jar', 'Inbox'].every((label) => buttonsOf(shown.at(-1)).includes(label)));
@@ -234,10 +242,30 @@ assert.deepEqual(shown.map((each) => each.method), ['answerCallbackQuery', 'edit
 assert.equal(shown.at(-1).body.message_id, 9);
 shown = await press('ask:status');
 assert.match(shown.at(-1).body.text, /Send the new status/);
-assert.match(await say('from the panel'), /^Status\n\nfrom the panel/);
+assert.match(await say('from the panel'), /^Saved\.\n\nStatus\n.+\n\nfrom the panel/);
 assert.equal((await ok(await call('/state'))).status.text, 'from the panel');
-assert.match(await say('just chatting'), /^chiikabu\.moe/, 'with nothing asked, text opens the menu');
-assert.equal((await ok(await call('/state'))).status.text, 'from the panel');
+
+assert.match(await say('Set status'), /Send the new status/, 'keyboard shortcuts ask straight away');
+assert.match(await say('from a shortcut'), /from a shortcut$/);
+assert.equal((await ok(await call('/state'))).status.text, 'from a shortcut');
+assert.match(await say('new post'), /Send the post for the log/);
+assert.match(await say('Menu'), /^chiikabu\.moe/, 'a shortcut drops what was being asked');
+assert.match(await say('Inbox'), /^Inbox/);
+
+shown = await deliver(textFrom('just chatting'));
+assert.match(shown.at(-1).body.text, /^Where should this go\?\n\njust chatting$/);
+assert.deepEqual(buttonsOf(shown.at(-1)), ['Set as status', 'Post to the log', 'Never mind']);
+assert.equal((await ok(await call('/state'))).status.text, 'from a shortcut', 'nothing changes until a place is picked');
+assert.match((await press('draft:post')).at(-1).body.text, /^Saved\.\n\nLog/);
+assert.equal((await ok(await call('/state'))).log[0].text, 'just chatting');
+assert.match((await press('draft:post')).at(-1).body.text, /expired/, 'a draft is used once');
+await say('/unpost');
+await say('typed first');
+assert.match((await press('draft:status')).at(-1).body.text, /typed first$/);
+assert.equal((await ok(await call('/state'))).status.text, 'typed first');
+await say('never mind this');
+assert.match((await press('draft:drop')).at(-1).body.text, /^chiikabu\.moe/);
+assert.equal((await ok(await call('/state'))).status.text, 'typed first');
 await press('status-clear');
 assert.equal((await ok(await call('/state'))).status, null);
 
@@ -251,7 +279,7 @@ await press(`project-del:${content.projects.length - 1}`);
 assert.ok(!(await liveContent()).projects.some((project) => project.name === 'lunar'));
 
 await press('ask:link');
-assert.match(await say('not a link'), /Try again/);
+assert.match(await say('not a link'), /Send it again, or cancel/);
 await say('blog | https://example.com/blog');
 assert.deepEqual((await liveContent()).links.at(-1), { label: 'blog', url: 'https://example.com/blog' });
 await press('link-del:1');
@@ -330,10 +358,15 @@ shown = await press('login');
 assert.match(shown.at(-1).body.text, /https:\/\/chiikabu\.moe\/admin\/#code=\d{6}/);
 
 await ok(await call('/setup?key=wrong'), 401);
-await ok(await call(`/setup?key=${env.SECRET}`));
-assert.equal(sent.at(-1).method, 'setWebhook');
-assert.equal(sent.at(-1).body.url, 'https://api.example/telegram');
-assert.deepEqual(sent.at(-1).body.allowed_updates, ['message', 'callback_query']);
+const setupFrom = sent.length;
+assert.equal((await ok(await call(`/setup?key=${env.SECRET}`))).commands, true);
+const setup = Object.fromEntries(sent.slice(setupFrom).map((each) => [each.method, each.body]));
+assert.equal(setup.setWebhook.url, 'https://api.example/telegram');
+assert.deepEqual(setup.setWebhook.allowed_updates, ['message', 'callback_query']);
+assert.deepEqual(setup.setMyCommands.scope, { type: 'chat', chat_id: '42' }, 'only the owner sees the command list');
+assert.ok(['menu', 'status', 'post', 'help'].every((name) => setup.setMyCommands.commands.some((each) => each.command === name)));
+assert.deepEqual(setup.deleteMyCommands.scope, { type: 'default' });
+assert.equal(setup.setChatMenuButton.menu_button.type, 'commands');
 
 const gh = await ok(await call('/github'));
 assert.equal(gh.user.login, 'chiikabu');

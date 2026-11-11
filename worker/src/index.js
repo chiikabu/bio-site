@@ -3,7 +3,7 @@ import { corsFor, isAllowed, json, readJSON, HttpError, ip } from './http.js';
 import { issueToken, requireAdmin, checkCode, checkPassword } from './auth.js';
 import * as store from './store.js';
 import { botReady, ownerId, tg } from './telegram.js';
-import { handleUpdate } from './bot.js';
+import { handleUpdate, registerCommands } from './bot.js';
 import { sendLoginCode } from './panel.js';
 import { getGitHub } from './github.js';
 import { getFollowers, followerSummary } from './x.js';
@@ -57,7 +57,8 @@ async function route(req, env, ctx, url) {
   if (path === '/setup' && m === 'GET') {
     if (!env.SECRET || url.searchParams.get('key') !== env.SECRET) return new Response('nope', { status: 401 });
     const res = await tg(env, 'setWebhook', { url: `https://${url.host}/telegram`, secret_token: env.SECRET, allowed_updates: WEBHOOK_UPDATES });
-    return json(await res.json(), res.ok ? 200 : 502);
+    const commands = res.ok && botReady(env) && (await registerCommands(env));
+    return json({ ...(await res.json()), commands }, res.ok ? 200 : 502);
   }
 
   if (path.startsWith('/admin/')) return admin(req, env, url);

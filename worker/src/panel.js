@@ -6,12 +6,15 @@ import { getFollowers, followerChange } from './x.js';
 import { createCode } from './auth.js';
 
 const PENDING_KEY = 'bot:pending';
+const DRAFT_KEY = 'bot:draft';
 const PENDING_SECONDS = 600;
+const SAVED = 'Saved.';
 const LISTED = 5;
 const PREVIEW = 900;
 const MAX_LINKS = 8;
 const MAX_PROJECTS = 12;
 const XMR_LENGTHS = [95, 106];
+const DRAFT_PLACES = ['status', 'post'];
 
 class InputError extends Error {}
 
@@ -21,6 +24,7 @@ const backRow = [button('« Back', 'menu')];
 const preview = (text) => (text.length > PREVIEW ? `${text.slice(0, PREVIEW)}…` : text);
 const siteOf = (env) => String(env.SITE_URL || 'https://chiikabu.moe').replace(/\/$/, '');
 const signed = (number) => (number > 0 ? `+${number}` : String(number));
+const page = (title, hint, body) => [title, hint, '', body].join('\n');
 
 const currentContent = async (env) => mergeContent(await store.getContent(env));
 const currentLog = async (env) => (await store.getLog(env)) ?? DEFAULT_LOG;
@@ -63,7 +67,14 @@ const screens = {
   async menu(env) {
     const [status, followers] = await Promise.all([store.getStatus(env), getFollowers(env)]);
     return {
-      text: ['chiikabu.moe', '', `Status: ${status?.text || 'none'}`, `X followers: ${followers?.followers ?? 'unknown'}`].join('\n'),
+      text: [
+        'chiikabu.moe',
+        '',
+        `Status: ${status?.text || 'none'}`,
+        `X followers: ${followers?.followers ?? 'unknown'}`,
+        '',
+        "Pick what to change, or just send me some text and I'll ask where it goes.",
+      ].join('\n'),
       keyboard: keyboard(
         [button('Status', 'status'), button('Log', 'log')],
         [button('Now', 'now'), button('Bio', 'bio')],
@@ -78,7 +89,7 @@ const screens = {
   async status(env) {
     const status = await store.getStatus(env);
     return {
-      text: `Status\n\n${status?.text || 'No status set.'}`,
+      text: page('Status', 'The line under the clock on the site.', status?.text || 'No status set.'),
       keyboard: keyboard([button('Set status', 'ask:status'), button('Clear', 'status-clear')], backRow),
     };
   },
@@ -87,7 +98,7 @@ const screens = {
     const posts = (await currentLog(env)).slice(0, LISTED);
     const lines = posts.map((post, index) => `${index + 1}. ${post.at.slice(0, 10)}  ${plain(post.text)}`);
     return {
-      text: `Log\n\n${lines.join('\n\n') || 'The log is empty.'}`,
+      text: page('Log', 'Short posts in log.txt, newest first.', lines.join('\n\n') || 'The log is empty.'),
       keyboard: keyboard([button('Add post', 'ask:post')], ...posts.map((post, index) => [button(`Delete ${index + 1}`, `post-del:${post.id}`)]), backRow),
     };
   },
@@ -96,7 +107,7 @@ const screens = {
     const { now } = await currentContent(env);
     const lines = now.map((row) => `${row.label}: ${plain(row.text)}`);
     return {
-      text: `Now\n\n${lines.join('\n') || 'The now list is empty.'}`,
+      text: page('Now', 'The list on the sticky note.', lines.join('\n') || 'The now list is empty.'),
       keyboard: keyboard([button('Add or change a row', 'ask:now')], ...removeButtons(now, (row) => row.label, 'now-del'), backRow),
     };
   },
@@ -104,7 +115,7 @@ const screens = {
   async bio(env) {
     const { bio } = await currentContent(env);
     return {
-      text: `Bio\n\n${preview(bio)}`,
+      text: page('Bio', 'The text at the top of the Welcome window.', preview(bio)),
       keyboard: keyboard([button('Change bio', 'ask:bio'), button('Use default', 'bio-reset')], backRow),
     };
   },
@@ -113,7 +124,7 @@ const screens = {
     const { links } = await currentContent(env);
     const lines = links.map((link) => `${link.label}  ${link.url}`);
     return {
-      text: `Links\n\n${lines.join('\n') || 'No links.'}`,
+      text: page('Links', 'The "Find me elsewhere" list.', lines.join('\n') || 'No links.'),
       keyboard: keyboard([button('Add link', 'ask:link')], ...removeButtons(links, (link) => link.label, 'link-del'), backRow),
     };
   },
@@ -122,20 +133,21 @@ const screens = {
     const { projects } = await currentContent(env);
     const lines = projects.map((project) => `${project.name}\n${project.url}\n${plain(project.description)}`);
     return {
-      text: `Projects\n\n${preview(lines.join('\n\n')) || 'No projects.'}`,
+      text: page('Projects', 'The files in the Projects folder.', preview(lines.join('\n\n')) || 'No projects.'),
       keyboard: keyboard([button('Add project', 'ask:project')], ...removeButtons(projects, (project) => project.name, 'project-del'), backRow),
     };
   },
 
   async featured(env) {
     const { featured } = await currentContent(env);
-    if (!featured) return { text: 'Featured\n\nNo featured project is shown.', keyboard: keyboard([button('Show the default one', 'featured-on')], backRow) };
+    const hint = 'The project with the play button. Tap a field to change it.';
+    if (!featured) return { text: page('Featured', hint, 'No featured project is shown.'), keyboard: keyboard([button('Show the default one', 'featured-on')], backRow) };
     const lines = Object.entries(FEATURED_FIELDS).map(([key, label]) => `${label}: ${preview(String([featured[key]].flat().join(', ')))}`);
     const fieldButtons = Object.entries(FEATURED_FIELDS).map(([key, label]) => button(label, `ask:featured.${key}`));
     const fieldRows = [];
     for (let index = 0; index < fieldButtons.length; index += 2) fieldRows.push(fieldButtons.slice(index, index + 2));
     return {
-      text: `Featured\n\n${lines.join('\n\n')}`,
+      text: page('Featured', hint, lines.join('\n\n')),
       keyboard: keyboard(...fieldRows, [button('Hide featured project', 'featured-off')], backRow),
     };
   },
@@ -143,7 +155,7 @@ const screens = {
   async tip(env) {
     const { xmr } = await currentContent(env);
     return {
-      text: `Tip jar\n\n${xmr || 'No address set, so the tip jar is hidden.'}`,
+      text: page('Tip jar', 'The Monero address people can tip.', xmr || 'No address set, so the tip jar is hidden.'),
       keyboard: keyboard([button('Change address', 'ask:xmr'), button('Remove', 'tip-clear')], backRow),
     };
   },
@@ -161,7 +173,7 @@ const screens = {
       ...(note.doodle ? [button(`Show drawing ${index + 1}`, `inbox-show:${note.id}`)] : []),
       button(`Delete ${index + 1}`, `inbox-del:${note.id}`),
     ]);
-    return { text: `Inbox\n\n${preview(lines.join('\n\n')) || 'No notes.'}`, keyboard: keyboard(...noteRows, backRow) };
+    return { text: page('Inbox', 'Notes and drawings people sent from the site.', preview(lines.join('\n\n')) || 'No notes.'), keyboard: keyboard(...noteRows, backRow) };
   },
 
   async followers(env) {
@@ -304,15 +316,34 @@ const askedFor = async (env) => (await env.KV.get(PENDING_KEY, 'json'))?.field |
 
 export const cancelPending = (env) => env.KV.delete(PENDING_KEY);
 
-export async function showScreen(env, name, { messageId } = {}) {
-  const screen = await screens[name](env);
-  return messageId ? editOwnerMessage(env, messageId, screen.text, screen.keyboard) : sendToOwner(env, screen.text, screen.keyboard);
+function show(env, text, buttons, messageId) {
+  return messageId ? editOwnerMessage(env, messageId, text, buttons) : sendToOwner(env, text, buttons);
 }
 
-async function ask(env, field, messageId) {
+export async function showScreen(env, name, { messageId, notice } = {}) {
+  const screen = await screens[name](env);
+  return show(env, notice ? `${notice}\n\n${screen.text}` : screen.text, screen.keyboard, messageId);
+}
+
+export async function askFor(env, field, { messageId } = {}) {
   if (!PROMPTS[field]) return;
   await env.KV.put(PENDING_KEY, JSON.stringify({ field }), { expirationTtl: PENDING_SECONDS });
-  return editOwnerMessage(env, messageId, `${PROMPTS[field]}\n\n/cancel to leave it as it is.`, keyboard([button('Cancel', 'cancel')]));
+  return show(env, `${PROMPTS[field]}\n\nYour next message is the answer.`, keyboard([button('Cancel', 'cancel')]), messageId);
+}
+
+async function offerPlaces(env, text) {
+  await env.KV.put(DRAFT_KEY, text, { expirationTtl: PENDING_SECONDS });
+  const places = [button('Set as status', 'draft:status'), button('Post to the log', 'draft:post')];
+  return sendToOwner(env, `Where should this go?\n\n${preview(text)}`, keyboard(places, [button('Never mind', 'draft:drop')]));
+}
+
+async function placeDraft(env, place, messageId) {
+  const text = await env.KV.get(DRAFT_KEY);
+  await env.KV.delete(DRAFT_KEY);
+  if (place === 'drop') return showScreen(env, 'menu', { messageId });
+  if (!DRAFT_PLACES.includes(place)) return;
+  if (!text) return show(env, 'That one expired. Send it again.', keyboard(backRow), messageId);
+  return showScreen(env, await answers[place](env, text), { messageId, notice: SAVED });
 }
 
 export async function handlePanelButton(env, query) {
@@ -323,7 +354,8 @@ export async function handlePanelButton(env, query) {
   const messageId = query.message?.message_id;
 
   await answerButton(env, query.id);
-  if (name === 'ask') return ask(env, argument, messageId);
+  if (name === 'ask') return askFor(env, argument, { messageId });
+  if (name === 'draft') return placeDraft(env, argument, messageId);
   if (name === 'cancel') {
     await cancelPending(env);
     return showScreen(env, 'menu', { messageId });
@@ -340,14 +372,14 @@ export async function handlePanelButton(env, query) {
 
 export async function handlePanelReply(env, text) {
   const field = await askedFor(env);
-  if (!field) return showScreen(env, 'menu');
+  if (!field) return offerPlaces(env, text);
   try {
     const isFeaturedField = field.startsWith('featured.');
     const next = isFeaturedField ? await answerFeaturedField(env, field.slice('featured.'.length), text) : await answers[field](env, text);
     await cancelPending(env);
-    return showScreen(env, next);
+    return showScreen(env, next, { notice: SAVED });
   } catch (error) {
     if (!(error instanceof InputError)) throw error;
-    return sendToOwner(env, `${error.message}\n\nTry again, or /cancel.`);
+    return sendToOwner(env, `${error.message}\n\nSend it again, or cancel.`, keyboard([button('Cancel', 'cancel')]));
   }
 }
