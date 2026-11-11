@@ -132,12 +132,23 @@
   font-weight: 400;
 }
 
+.task b,
 .task small {
-  display: block;
   overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.task b[data-count]::after {
+  content: ' · ' attr(data-count);
   font-size: 11px;
   color: #6d6d6d;
-  text-overflow: ellipsis;
+}
+
+.task small {
+  display: block;
+  font-size: 11px;
+  color: #6d6d6d;
 }
 
 .task span {

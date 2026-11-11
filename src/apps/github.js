@@ -216,10 +216,8 @@ export function createGitHubView({ config, motion, sections, onFilled }) {
     const x = data?.x;
     if (!x?.followers) return;
     const profile = new RegExp(`^https?://(www\\.)?(x|twitter)\\.com/${x.handle}/?$`, 'i');
-    const label = [...document.querySelectorAll('#links a')].find((link) => profile.test(link.href))?.querySelector('small');
-    if (!label) return;
-    label.dataset.where ??= label.textContent;
-    label.textContent = `${label.dataset.where} · ${num(x.followers)} followers`;
+    const name = [...document.querySelectorAll('#links a')].find((link) => profile.test(link.href))?.querySelector('b');
+    if (name) name.dataset.count = `${num(x.followers)} followers`;
   }
 
   function refill() {
