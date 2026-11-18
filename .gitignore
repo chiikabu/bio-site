@@ -1,6 +1,7 @@
 node_modules
 dist
 public/data/github.json
+public/minecraft/
 worker/.wrangler
 worker/.dev.vars
 .DS_Store

@@ -2,6 +2,7 @@ import { esc, inline, block, safeUrl } from './markup.js';
 
 const repoUrl = (owner, repo) => `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const DEFAULT_PLAY_LABEL = 'play it in your browser';
 
 export function renderBio(bio) {
   return block(bio);
@@ -42,12 +43,24 @@ function items({ featured: f, projects = [] }, owner) {
       type: 'Featured project',
       url: f.repo ? repoUrl(owner, f.repo) : safeUrl(f.play) || '',
       play: safeUrl(f.play) || '',
-      playLabel: f.playLabel || 'play it in your browser',
+      playLabel: f.playLabel || DEFAULT_PLAY_LABEL,
       playName: f.title,
       featured: f,
     });
   }
-  projects.forEach((p, i) => list.push({ id: `p${i}`, icon: 'ic-folder', name: p.name, type: p.repo ? 'GitHub repository' : 'Project', url: safeUrl(p.url) || '', project: p }));
+  projects.forEach((p, i) =>
+    list.push({
+      id: `p${i}`,
+      icon: p.play ? 'ic-app' : 'ic-folder',
+      name: p.name,
+      type: p.repo ? 'GitHub repository' : 'Project',
+      url: safeUrl(p.url) || '',
+      play: safeUrl(p.play) || '',
+      playLabel: p.playLabel || DEFAULT_PLAY_LABEL,
+      playName: p.name,
+      project: p,
+    }),
+  );
   return list;
 }
 
@@ -91,11 +104,15 @@ export function renderPreviews(content, { owner }) {
         );
       }
       const p = it.project;
+      const actions = [
+        it.play && `<a class="btn btn--default" href="${esc(it.play)}" data-browse="${esc(p.name)}">${esc(it.playLabel)}</a>`,
+        it.url && `<a class="btn" href="${esc(it.url)}">Open</a>`,
+      ].filter(Boolean);
       return (
         open +
         `<h3>${esc(p.name)}</h3>` +
         (p.description ? `<div class="project__desc"><p>${inline(p.description)}</p></div>` : '') +
-        (it.url ? `<p class="actions"><a class="btn" href="${esc(it.url)}">Open</a></p>` : '') +
+        (actions.length ? `<p class="actions">${actions.join('')}</p>` : '') +
         (p.repo ? `<p class="props" data-gh-repo="${esc(p.repo)}" hidden></p>` : '') +
         `</article>`
       );

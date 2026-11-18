@@ -1,6 +1,6 @@
 export const config = {
   github: 'chiikabu',
-  featuredRepo: 'the-browsing-of-isaac',
+  featuredRepo: 'minecraft-web',
   telegram: 'shisa',
   timezone: 'America/Los_Angeles',
 

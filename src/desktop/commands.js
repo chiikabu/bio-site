@@ -1,8 +1,9 @@
 export function createCommands({ wm, dialogs, power, eggs, screensaver }) {
   const openWindow = (name) => () => wm.open(name);
 
-  function playFeaturedGame() {
-    const playLink = document.querySelector('#previews a[data-browse]');
+  function play(game) {
+    const playLinks = [...document.querySelectorAll('#previews a[data-browse]')];
+    const playLink = playLinks.find((link) => link.dataset.browse.toLowerCase().includes(game)) || playLinks[0];
     if (playLink) return playLink.click();
     dialogs.msgbox({ title: 'Internet Explorer', icon: 'ic-error', html: '<p>There is no page to show right now.</p>' });
   }
@@ -28,8 +29,9 @@ export function createCommands({ wm, dialogs, power, eggs, screensaver }) {
     welcome: openWindow('welcome'),
     recycle: openWindow('recycle'),
     winver: () => dialogs.about('chiikabu.moe', 'ic-welcome'),
-    iexplore: playFeaturedGame,
-    isaac: playFeaturedGame,
+    iexplore: () => play(''),
+    isaac: () => play('isaac'),
+    minecraft: () => play('minecraft'),
     scrnsave: () => screensaver.start(),
     ...Object.fromEntries(screensaver.scenes.map((scene) => [scene, () => screensaver.start(scene)])),
     bsod: eggs.blueScreen,

@@ -21,7 +21,6 @@ ALLOWED_ORIGINS = "https://chiikabu.moe,https://www.chiikabu.moe"
 # where the admin login link in telegram points
 SITE_URL = "https://chiikabu.moe"
 GITHUB_USER = "chiikabu"
-FEATURED_REPO = "the-browsing-of-isaac"
 # the x account whose follower count is tracked
 X_USER = "chiikabu"
 # stop forwarding notes after this many in a day

@@ -434,7 +434,7 @@ function contentPanel(state) {
       featuredFields.replaceChildren(
         h('div', { class: 'two' },
           field('title', text(() => f.title, (v) => (f.title = v), { maxlength: 80 })),
-          field('github repo', text(() => f.repo, (v) => (f.repo = v), { maxlength: 100, placeholder: 'the-browsing-of-isaac' }), 'for live stars, languages and commits'),
+          field('github repo', text(() => f.repo, (v) => (f.repo = v), { maxlength: 100, placeholder: 'minecraft-web' }), 'for live stars, languages and commits'),
         ),
         field('description', text(() => f.description, (v) => (f.description = v), { area: true, rows: 5, maxlength: 900 })),
         field('pipeline', text(() => (f.chain || []).join(', '), (v) => (f.chain = v.split(',').map((s) => s.trim()).filter(Boolean)), { placeholder: 'isaac.exe, ghidra p-code, c, emscripten, wasm' }), 'comma separated, shown with arrows between'),
@@ -490,7 +490,7 @@ function contentPanel(state) {
       h('label', { class: 'toggle' }, featuredOn, 'show a featured project'),
       featuredFields,
       h('h3', { class: 'sub' }, 'more projects'),
-      rows(() => d.projects, [{ key: 'name', label: 'name', max: 60 }, { key: 'repo', label: 'github repo (optional)', max: 100 }, { key: 'url', label: 'https://…' }, { key: 'description', label: 'description', max: 300, area: true }], 'add a project', { name: '', repo: '', url: '', description: '' }),
+      rows(() => d.projects, [{ key: 'name', label: 'name', max: 60 }, { key: 'repo', label: 'github repo (optional)', max: 100 }, { key: 'url', label: 'https://…' }, { key: 'description', label: 'description', max: 300, area: true }, { key: 'play', label: 'play link (optional)' }], 'add a project', { name: '', repo: '', url: '', description: '' }),
       h('h3', { class: 'sub' }, 'sections'),
       toggles,
       h('h3', { class: 'sub' }, 'backup'),

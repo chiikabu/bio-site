@@ -11,17 +11,26 @@ export const DEFAULT_CONTENT = {
     { label: 'decompiling', text: '[the binding of isaac](https://github.com/chiikabu/the-browsing-of-isaac)' },
   ],
   featured: {
-    repo: 'the-browsing-of-isaac',
-    title: 'the browsing of isaac',
+    repo: 'minecraft-web',
+    title: 'minecraft-web',
     description:
-      '*the binding of isaac: repentance* in a browser tab. the windows exe goes through ghidra into c, and emscripten builds that to webassembly.\n\n' +
-      "no emulator. it's the game's own code on a small host layer for win32, opengl and openal.",
-    chain: ['isaac.exe', 'ghidra p-code', 'c', 'emscripten', 'wasm'],
-    play: 'https://tboi.online',
+      '*minecraft: java edition 26.3* in a browser tab, compiled to webassembly. singleplayer, lan and servers, resource packs, shader packs, touch controls.\n\n' +
+      "the repo is the browser platform layer, the build tooling and a set of patches. there's no game code or assets in it. it builds from your own copy of the game.",
+    chain: ['client.jar', 'patches', 'teavm', 'wasm', 'webgl 2'],
+    play: 'https://chiikabu.moe/minecraft/',
     playLabel: 'play it in your browser',
-    fine: "needs webassembly jspi and webgl2, so chrome for now. personal project, not affiliated with the game's publishers.",
+    fine: "it's the whole game in one file, so the first load is about 100 mb. not affiliated with mojang or microsoft.",
   },
   projects: [
+    {
+      name: 'the browsing of isaac',
+      repo: 'the-browsing-of-isaac',
+      url: 'https://github.com/chiikabu/the-browsing-of-isaac',
+      description:
+        '*the binding of isaac: repentance* in a browser tab. the windows exe goes through ghidra into c, and emscripten builds that to webassembly. needs chrome for now.',
+      play: 'https://tboi.online',
+      playLabel: 'play it in your browser',
+    },
     {
       name: 'boi-portable',
       repo: 'boi-portable',
@@ -92,12 +101,16 @@ export function sanitizeContent(input) {
   }
   if ('projects' in c)
     out.projects = list(c.projects, 12)
-      .map((p) => ({
-        name: str(p?.name, 60),
-        repo: slug(p?.repo),
-        url: safeUrl(p?.url) || '',
-        description: str(p?.description, 300),
-      }))
+      .map((p) => {
+        const play = safeUrl(p?.play) || '';
+        return {
+          name: str(p?.name, 60),
+          repo: slug(p?.repo),
+          url: safeUrl(p?.url) || '',
+          description: str(p?.description, 300),
+          ...(play ? { play, playLabel: str(p?.playLabel, 40) } : {}),
+        };
+      })
       .filter((p) => p.name);
   if ('xmr' in c) out.xmr = str(c.xmr, 120).replace(/[^1-9A-HJ-NP-Za-km-z]/g, '');
   if ('sections' in c && c.sections && typeof c.sections === 'object') {

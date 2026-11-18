@@ -10,7 +10,6 @@ const env = {
   MAX_PER_DAY: '5',
   SITE_URL: 'https://chiikabu.moe',
   GITHUB_USER: 'chiikabu',
-  FEATURED_REPO: 'isaac',
   ALLOWED_ORIGINS: 'https://chiikabu.moe,http://localhost:4173',
   KV: {
     get: async (k, type) => {
@@ -44,8 +43,8 @@ globalThis.fetch = async (url, init = {}) => {
       '/users/chiikabu': { login: 'chiikabu', html_url: 'https://github.com/chiikabu', public_repos: 3, followers: 1 },
       '/users/chiikabu/repos': [{ name: 'isaac', stargazers_count: 5, pushed_at: '2026-10-07T00:00:00Z', html_url: 'https://github.com/chiikabu/isaac' }],
       '/users/chiikabu/events/public': [{ type: 'PushEvent', repo: { name: 'chiikabu/isaac' }, created_at: '2026-10-07T00:00:00Z', payload: {} }],
-      '/repos/chiikabu/isaac/commits': [{ sha: 'abc1234', html_url: 'u', commit: { message: 'fix things\n\nlong', author: { date: '2026-10-07T00:00:00Z' } } }],
-      '/repos/chiikabu/isaac/languages': { JavaScript: 10 },
+      '/repos/chiikabu/minecraft-web/commits': [{ sha: 'abc1234', html_url: 'u', commit: { message: 'fix things\n\nlong', author: { date: '2026-10-07T00:00:00Z' } } }],
+      '/repos/chiikabu/minecraft-web/languages': { JavaScript: 10 },
       '/search/issues': { items: [{ title: 'a fix', html_url: 'pr', number: 3, repository_url: 'https://api.github.com/repos/Coflnet/SkyModCommands', pull_request: { merged_at: '2026-10-01T00:00:00Z' } }] },
     }[p];
     return body ? new Response(JSON.stringify(body)) : new Response('{}', { status: 404 });
@@ -307,14 +306,14 @@ await press('ask:featured.title');
 await say('a new title');
 content = await liveContent();
 assert.equal(content.featured.title, 'a new title');
-assert.equal(content.featured.repo, 'the-browsing-of-isaac');
+assert.equal(content.featured.repo, 'minecraft-web');
 await press('ask:featured.chain');
 await say('exe, c, wasm');
 assert.deepEqual((await liveContent()).featured.chain, ['exe', 'c', 'wasm']);
 await press('featured-off');
 assert.equal((await liveContent()).featured, null);
 await press('featured-on');
-assert.equal((await liveContent()).featured.title, 'the browsing of isaac');
+assert.equal((await liveContent()).featured.title, 'minecraft-web');
 
 await press('ask:bio');
 await say('line one\n\nline two');
@@ -370,6 +369,7 @@ assert.equal(setup.setChatMenuButton.menu_button.type, 'commands');
 
 const gh = await ok(await call('/github'));
 assert.equal(gh.user.login, 'chiikabu');
+assert.equal(gh.featured.repo, 'minecraft-web', 'the featured repo comes from the page content');
 assert.equal(gh.featured.commits[0].message, 'fix things');
 assert.deepEqual(gh.prs.map((p) => p.repo), ['Coflnet/SkyModCommands']);
 assert.equal(gh.calendar.total, 2);
