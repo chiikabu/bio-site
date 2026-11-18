@@ -71,7 +71,7 @@ initGlass();
 initClock({ timezone: config.timezone });
 
 const explorer = initExplorer({ close: () => wm.close('projects'), recycleBin });
-initBrowser({ open: wm.open });
+initBrowser({ open: wm.open, isActive: () => wm.isActive('browser') });
 initNotepad({ wm, dialogs });
 initTaskManager({ wm, dialogs });
 initCalculator({ wm, dialogs });

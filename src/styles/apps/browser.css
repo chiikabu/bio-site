@@ -44,8 +44,23 @@ html:not(.wm) .browser iframe {
   height: 16px;
 }
 
-.ietab span,
-#browser-url {
+.ietab span {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.crumbs .address {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.crumbs:has(.address:focus) {
+  border-color: #3d7bad;
+  background: #fff;
 }
