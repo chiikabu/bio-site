@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>minecraft-web.html</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#14564a" />
+    <style>
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-items: center;
+        background: #0d2f2a;
+        color: #cfeee6;
+        font: 14px/1.6 'Segoe UI', Tahoma, sans-serif;
+        text-align: center;
+      }
+      a {
+        color: #fff;
+      }
+      small {
+        display: block;
+        margin-top: 6px;
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      your download should start on its own.
+      <a id="file" href="/minecraft/index.html" download="minecraft-web.html">download minecraft-web.html</a> if it doesn't.
+      <small>about 100 mb. open the file to play offline, or <a href="/minecraft/">play it here</a>.</small>
+    </p>
+    <script>
+      document.getElementById('file').click();
+    </script>
+  </body>
+</html>
