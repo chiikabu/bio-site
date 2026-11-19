@@ -442,6 +442,7 @@ function contentPanel(state) {
           field('button link', text(() => f.play, (v) => (f.play = v), { placeholder: 'https://…' })),
           field('button label', text(() => f.playLabel, (v) => (f.playLabel = v), { maxlength: 40 })),
         ),
+        field('download link', text(() => f.download, (v) => (f.download = v), { placeholder: 'https://…' }), 'optional. shows a "download the html" link'),
         field('fine print', text(() => f.fine, (v) => (f.fine = v), { area: true, rows: 2, maxlength: 300 })),
       );
     };

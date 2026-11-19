@@ -4,6 +4,11 @@ const repoUrl = (owner, repo) => `https://github.com/${encodeURIComponent(owner)
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const DEFAULT_PLAY_LABEL = 'play it in your browser';
 
+function downloadName({ download, title }) {
+  const file = new URL(download).pathname.split('/').pop();
+  return file && file !== 'index.html' ? file : `${title.trim().replace(/[^\w.-]+/g, '-')}.html`;
+}
+
 export function renderBio(bio) {
   return block(bio);
 }
@@ -88,6 +93,7 @@ export function renderPreviews(content, { owner }) {
         const actions = [
           it.play && `<a class="btn btn--default" href="${esc(it.play)}" data-browse="${esc(f.title)}">${esc(it.playLabel)}</a>`,
           src && `<a href="${esc(src)}">source</a>`,
+          safeUrl(f.download) && `<a href="${esc(safeUrl(f.download))}" download="${esc(downloadName(f))}">download the html</a>`,
         ].filter(Boolean);
         return (
           open +

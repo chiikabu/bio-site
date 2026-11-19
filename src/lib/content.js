@@ -19,7 +19,8 @@ export const DEFAULT_CONTENT = {
     chain: ['client.jar', 'patches', 'teavm', 'wasm', 'webgl 2'],
     play: 'https://chiikabu.moe/minecraft/',
     playLabel: 'play it in your browser',
-    fine: "it's the whole game in one file, so the first load is about 100 mb. not affiliated with mojang or microsoft.",
+    download: 'https://chiikabu.moe/minecraft/index.html',
+    fine: "it's the whole game in one file, so the first load is about 100 mb. the download is that same file and runs offline. not affiliated with mojang or microsoft.",
   },
   projects: [
     {
@@ -95,6 +96,7 @@ export function sanitizeContent(input) {
             chain: list(f.chain, 8).map((s) => str(s, 30)).filter(Boolean),
             play: safeUrl(f.play) || '',
             playLabel: str(f.playLabel, 40),
+            download: safeUrl(f.download) || '',
             fine: str(f.fine, 300),
           }
         : null;
