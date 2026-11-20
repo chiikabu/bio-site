@@ -19,8 +19,8 @@ export const DEFAULT_CONTENT = {
     chain: ['client.jar', 'patches', 'teavm', 'wasm', 'webgl 2'],
     play: 'https://chiikabu.moe/minecraft/',
     playLabel: 'play it in your browser',
-    download: 'https://chiikabu.moe/minecraft/index.html',
-    fine: "it's the whole game in one file, so the first load is about 100 mb. the download is that same file and runs offline. not affiliated with mojang or microsoft.",
+    download: 'https://chiikabu.moe/dl/minecraft-web.html',
+    fine: "it's the whole game in one file, so the first load is about 100 mb. the download is a single file that runs offline. not affiliated with mojang or microsoft.",
   },
   projects: [
     {

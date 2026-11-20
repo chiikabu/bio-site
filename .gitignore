@@ -2,6 +2,7 @@ node_modules
 dist
 public/data/github.json
 public/minecraft/index.html
+public/dl/
 worker/.wrangler
 worker/.dev.vars
 .DS_Store
