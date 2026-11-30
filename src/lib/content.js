@@ -11,16 +11,16 @@ export const DEFAULT_CONTENT = {
     { label: 'decompiling', text: '[the binding of isaac](https://github.com/chiikabu/the-browsing-of-isaac)' },
   ],
   featured: {
-    repo: 'minecraft-web',
-    title: 'minecraft-web',
+    repo: 'webcraft',
+    title: 'webcraft',
     description:
-      '*minecraft: java edition 26.3* in a browser tab, compiled to webassembly. singleplayer, lan and servers, resource packs, shader packs, touch controls.\n\n' +
+      '*minecraft: java edition 26.3* in a browser tab, compiled to webassembly. singleplayer, lan and servers, fabric mods, shader packs, resource packs, touch controls.\n\n' +
       "the repo is the browser platform layer, the build tooling and a set of patches. there's no game code or assets in it. it builds from your own copy of the game.",
-    chain: ['client.jar', 'patches', 'teavm', 'wasm', 'webgl 2'],
+    chain: ['client.jar', 'patches', 'teavm', 'wasm', 'webgpu'],
     play: 'https://chiikabu.moe/minecraft/',
     playLabel: 'play it in your browser',
     download: 'https://chiikabu.moe/dl/minecraft-web.html',
-    fine: "it's the whole game in one file, so the first load is about 100 mb. the download is a single file that runs offline. not affiliated with mojang or microsoft.",
+    fine: "it's the whole game in one file, so the first load is about 83 mb. the download is a single file that runs offline. not affiliated with mojang or microsoft.",
   },
   projects: [
     {

@@ -434,7 +434,7 @@ function contentPanel(state) {
       featuredFields.replaceChildren(
         h('div', { class: 'two' },
           field('title', text(() => f.title, (v) => (f.title = v), { maxlength: 80 })),
-          field('github repo', text(() => f.repo, (v) => (f.repo = v), { maxlength: 100, placeholder: 'minecraft-web' }), 'for live stars, languages and commits'),
+          field('github repo', text(() => f.repo, (v) => (f.repo = v), { maxlength: 100, placeholder: 'webcraft' }), 'for live stars, languages and commits'),
         ),
         field('description', text(() => f.description, (v) => (f.description = v), { area: true, rows: 5, maxlength: 900 })),
         field('pipeline', text(() => (f.chain || []).join(', '), (v) => (f.chain = v.split(',').map((s) => s.trim()).filter(Boolean)), { placeholder: 'isaac.exe, ghidra p-code, c, emscripten, wasm' }), 'comma separated, shown with arrows between'),
