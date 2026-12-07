@@ -20,7 +20,7 @@ export const DEFAULT_CONTENT = {
     play: 'https://chiikabu.moe/minecraft/',
     playLabel: 'play it in your browser',
     download: 'https://chiikabu.moe/dl/minecraft-web.html',
-    fine: "it's the whole game in one file, so the first load is about 83 mb. the download is a single file that runs offline. not affiliated with mojang or microsoft.",
+    fine: "it's the whole game in one file, so the first load is about 72 mb. the download is a single file that runs offline. not affiliated with mojang or microsoft.",
   },
   projects: [
     {
